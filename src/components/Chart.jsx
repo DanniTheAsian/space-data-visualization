@@ -7,17 +7,31 @@ import {
   YAxis,
 } from "recharts";
 
-const data = [
-  { year: 2020, count: 12 },
-  { year: 2021, count: 18 },
-  { year: 2022, count: 25 },
-  { year: 2023, count: 15 },
-  { year: 2024, count: 30 },
-];
+import sightings from "../data/sightings";
 
-function UfoDot(props) {
-  const { cx, cy, index } = props;
+const countsByYear = sightings.reduce((acc, sighting) => {
+  const year = new Date(sighting.date).getFullYear();
 
+  if (Number.isNaN(year)) {
+    return acc;
+  }
+
+  acc[year] = (acc[year] || 0) + 1;
+
+  return acc;
+}, {});
+
+const data = [];
+
+for (let year = 1995; year <= 2024; year++) {
+  data.push({
+    year,
+    count: countsByYear[year] || 0,
+  });
+}
+
+
+function UfoDot({ cx, cy, index }) {
   if (index !== data.length - 1) {
     return null;
   }
@@ -63,9 +77,9 @@ export default function ObservationChart() {
           <Area
             type="monotone"
             dataKey="count"
-            stroke="#8884d8"
-            fill="#8884d8"
-            fillOpacity={0.25}
+            stroke="#00e5ff"
+            fill="#00e5ff"
+            fillOpacity={0.2}
             dot={<UfoDot />}
           />
         </AreaChart>

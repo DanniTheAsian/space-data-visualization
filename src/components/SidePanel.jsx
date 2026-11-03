@@ -1,3 +1,5 @@
+import ObservationChart from "./Chart";
+
 export default function SidePanel({ year, sighting, onClose }) {
   // Hvis man har klikket på en prik: vis detaljer
   if (sighting) {
@@ -18,6 +20,7 @@ export default function SidePanel({ year, sighting, onClose }) {
       <h2>UFO-observationer i {year}</h2>
       <p>Klik på en prik på kortet for at læse vidnets beretning.</p>
       {/* Graferne kommer her senere */}
+      <ObservationChart/>
     </div>
   );
 }

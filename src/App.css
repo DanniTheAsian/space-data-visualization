@@ -1,7 +1,7 @@
 /* To kolonner: kort til venstre, panel til højre */
 .dashboard {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 3fr 1fr;
   height: 100vh;
 }
 
@@ -45,3 +45,9 @@
 .ufo-triangle { filter: drop-shadow(0 0 5px #39ff14); }
 .ufo-disk     { filter: drop-shadow(0 0 5px #00e5ff); }
 .ufo-circle   { filter: drop-shadow(0 0 5px #ff4fd8); }
+
+@media (max-width: 890px) {
+  .dashboard {
+    grid-template-columns: 1fr 1fr;
+  }
+}

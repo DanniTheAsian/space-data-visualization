@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   Area,
   AreaChart,
@@ -7,32 +8,26 @@ import {
   YAxis,
 } from "recharts";
 
-import sightings from "../data/sightings";
+const FIRST_YEAR = 1995;
+const LAST_YEAR = 2024;
 
-const countsByYear = sightings.reduce((acc, sighting) => {
-  const year = new Date(sighting.date).getFullYear();
+// Tæller observationer per år og laver dataene til grafen
+function countByYear(sightings) {
+  const counts = {};
 
-  if (Number.isNaN(year)) {
-    return acc;
+  for (const s of sightings) {
+    counts[s.year] = (counts[s.year] || 0) + 1;
   }
 
-  acc[year] = (acc[year] || 0) + 1;
-
-  return acc;
-}, {});
-
-const data = [];
-
-for (let year = 1995; year <= 2024; year++) {
-  data.push({
-    year,
-    count: countsByYear[year] || 0,
-  });
+  const data = [];
+  for (let year = FIRST_YEAR; year <= LAST_YEAR; year++) {
+    data.push({ year, count: counts[year] || 0 });
+  }
+  return data;
 }
 
-
-function UfoDot({ cx, cy, index }) {
-  if (index !== data.length - 1) {
+function UfoDot({ cx, cy, index, lastIndex }) {
+  if (index !== lastIndex) {
     return null;
   }
 
@@ -49,7 +44,10 @@ function UfoDot({ cx, cy, index }) {
   );
 }
 
-export default function ObservationChart() {
+export default function ObservationChart({ sightings }) {
+  // Tælles kun igen, når selve dataene ændrer sig – ikke når slideren flyttes
+  const data = useMemo(() => countByYear(sightings), [sightings]);
+
   return (
     <div
       style={{
@@ -80,7 +78,7 @@ export default function ObservationChart() {
             stroke="#00e5ff"
             fill="#00e5ff"
             fillOpacity={0.2}
-            dot={<UfoDot />}
+            dot={<UfoDot lastIndex={data.length - 1} />}
           />
         </AreaChart>
       </ResponsiveContainer>

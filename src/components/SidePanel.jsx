@@ -1,6 +1,7 @@
 import ObservationChart from "./Chart";
 
 export default function SidePanel({
+  sightings,
   year,
   sighting,
   onClose,
@@ -37,7 +38,7 @@ export default function SidePanel({
         Klik på en prik på kortet for at læse vidnets beretning.
       </p>
 
-      <ObservationChart />
+      <ObservationChart sightings={sightings} />
     </div>
   );
 }

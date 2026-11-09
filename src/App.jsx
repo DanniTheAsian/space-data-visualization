@@ -5,29 +5,40 @@ import SidePanel from "./components/SidePanel";
 import sightings from "./data/sightings";
 import "./App.css";
 
-function App() {
+export default function App() {
   const [selectedYear, setSelectedYear] = useState(1995);
   const [selectedSighting, setSelectedSighting] = useState(null);
 
-  // Kun observationer fra det valgte år
-  const sightingsThisYear = sightings.filter((s) => s.year === selectedYear);
+  // The map, chart and cultural timeline all use the same selected year.
+  const sightingsThisYear = sightings.filter(
+    (s) => Number(s.year) === selectedYear
+  );
+
+  function handleYearChange(nextYear) {
+    setSelectedYear(Number(nextYear));
+    setSelectedSighting(null);
+  }
 
   return (
     <div className="dashboard">
       <div className="left">
-        <UfoMap sightings={sightingsThisYear} onSelect={setSelectedSighting} />
-        <YearSlider year={selectedYear} onChange={setSelectedYear} />
+        <UfoMap
+          sightings={sightingsThisYear}
+          onSelect={setSelectedSighting}
+        />
       </div>
 
       <div className="right">
+        {/* Keep your existing YearSlider.jsx, including Play/Pause. */}
+        <YearSlider year={selectedYear} onChange={handleYearChange} />
+
         <SidePanel
           year={selectedYear}
           sighting={selectedSighting}
           onClose={() => setSelectedSighting(null)}
+          onYearChange={handleYearChange}
         />
       </div>
     </div>
   );
 }
-
-export default App;

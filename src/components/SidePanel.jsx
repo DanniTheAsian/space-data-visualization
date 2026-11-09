@@ -39,13 +39,9 @@ export default function SidePanel({
         Klik på en prik på kortet for at læse vidnets beretning.
       </p>
 
-<<<<<<< HEAD
       <ObservationChart sightings={sightings} />
-=======
-      <ObservationChart />
 
       <WordCloud year={year} />
->>>>>>> wordcloud
     </div>
   );
 }

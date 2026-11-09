@@ -1,4 +1,5 @@
 import ObservationChart from "./Chart";
+import WordCloud from "./WordCloud";
 
 export default function SidePanel({
   sightings,
@@ -18,14 +19,14 @@ export default function SidePanel({
         </h2>
 
         <p>
-          {sighting.date} · {sighting.shape}
+          {sighting.occurredAt} · {sighting.shape}
         </p>
 
         {sighting.image && (
           <img src={sighting.image} alt="" />
         )}
 
-        <p>{sighting.comment}</p>
+        <p>{sighting.summary}</p>
       </div>
     );
   }
@@ -39,6 +40,8 @@ export default function SidePanel({
       </p>
 
       <ObservationChart sightings={sightings} />
+
+      <WordCloud year={year} />
     </div>
   );
 }

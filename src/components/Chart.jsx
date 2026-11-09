@@ -8,7 +8,7 @@ import {
   YAxis,
 } from "recharts";
 
-const FIRST_YEAR = 1995;
+const FIRST_YEAR = 1950;
 const LAST_YEAR = 2024;
 
 // Tæller observationer per år og laver dataene til grafen

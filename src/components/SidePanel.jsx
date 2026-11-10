@@ -1,4 +1,5 @@
 import ObservationChart from "./Chart";
+import ShapeChart from "./ShapeChart";
 import WordCloud from "./WordCloud";
 
 export default function SidePanel({
@@ -40,7 +41,7 @@ export default function SidePanel({
       </p>
 
       <ObservationChart sightings={sightings} />
-
+      <ShapeChart year={year} sightings={sightings} />
       <WordCloud year={year} />
     </div>
   );

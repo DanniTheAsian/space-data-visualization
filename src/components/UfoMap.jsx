@@ -1,17 +1,17 @@
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   CircleMarker,
   MapContainer,
   Popup,
   TileLayer,
+  useMapEvents,
 } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
 import SightingPopup from "./SightingPopup";
 import "./SightingPopup.css";
 
-// Import JSON directly
 import nuforcData from "../../public/data/nuforc-results.json";
 
 const USA_BOUNDS = [[24, -125], [49.5, -66.5]];
@@ -33,18 +33,31 @@ const nuforcById = new Map(
   ])
 );
 
-export default function UfoMap({ sightings = [], onSelect }) {
+// Render only sightings inside the visible map
+function VisibleSightings({ sightings, onSelect }) {
+  const map = useMapEvents({
+    moveend: () => {
+      setBounds(map.getBounds());
+    },
+  });
 
-  // Combine UAP and NUFORC data by ID
-  const combinedSightings = useMemo(() => {
+  const [bounds, setBounds] = useState(() => map.getBounds());
+
+  // Filter visible sightings and combine with NUFORC
+  const visibleSightings = useMemo(() => {
     return sightings
-      .filter(
-        (s) =>
+      .filter((s) => {
+        const lat = Number(s.lat);
+        const lng = Number(s.lng);
+
+        return (
           s.lat != null &&
           s.lng != null &&
-          Number.isFinite(Number(s.lat)) &&
-          Number.isFinite(Number(s.lng))
-      )
+          Number.isFinite(lat) &&
+          Number.isFinite(lng) &&
+          bounds.contains([lat, lng])
+        );
+      })
       .map((s) => {
         const report = nuforcById.get(String(s.id).trim());
 
@@ -52,14 +65,14 @@ export default function UfoMap({ sightings = [], onSelect }) {
           ...s,
           ...report,
 
-          // Keep coordinates and dates from UAP
+          // Keep UAP coordinates and dates
           id: s.id,
           lat: Number(s.lat),
           lng: Number(s.lng),
           date: s.date,
           year: s.year,
 
-          // Get additional data from NUFORC
+          // Additional NUFORC data
           shape: report?.shape || s.shape,
           city: report?.city ?? null,
           state: report?.state ?? null,
@@ -71,46 +84,33 @@ export default function UfoMap({ sightings = [], onSelect }) {
           href: report?.href ?? null,
         };
       });
-  }, [sightings]);
+  }, [sightings, bounds]);
 
-  return (
-    <MapContainer
-      bounds={USA_BOUNDS}
-      maxBounds={MAX_BOUNDS}
-      maxBoundsViscosity={1.0}
-      minZoom={3}
-      className="ufo-map"
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attribution/">CARTO</a>'
-        url={`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
-      />
+  return visibleSightings.map((s) => {
+    const shape = s.shape?.toLowerCase();
+    const color = SHAPE_COLORS[shape] || "#cccccc";
 
-      {combinedSightings.map((s) => {
-        const shape = s.shape?.toLowerCase();
-        const color = SHAPE_COLORS[shape] || "#cccccc";
+    return (
+      <CircleMarker
+        key={s.id}
+        center={[s.lat, s.lng]}
+        radius={5}
+        pathOptions={{
+          color,
+          fillColor: color,
+          fillOpacity: 0.85,
+          weight: 1,
+          className: `ufo-dot ufo-${shape}`,
+        }}
+        eventHandlers={{
+          click: () => {
+            console.log("UAP ID:", s.id);
+            console.log("NUFORC Summary:", s.summary);
 
-        return (
-          <CircleMarker
-            key={s.id}
-            center={[s.lat, s.lng]}
-            radius={5}
-            pathOptions={{
-              color,
-              fillColor: color,
-              fillOpacity: 0.85,
-              weight: 1,
-              className: `ufo-dot ufo-${shape}`,
-            }}
-            eventHandlers={{
-              click: () => {
-                console.log("UAP ID:", s.id);
-                console.log("NUFORC Summary:", s.summary);
-
-                onSelect?.(s);
-              },
-            }}
-          >
+            onSelect?.(s);
+          },
+        }}
+      >
         <Popup
           className="ufo-leaflet-popup"
           maxWidth={300}
@@ -121,9 +121,30 @@ export default function UfoMap({ sightings = [], onSelect }) {
         >
           <SightingPopup sighting={s} />
         </Popup>
-          </CircleMarker>
-        );
-      })}
+      </CircleMarker>
+    );
+  });
+}
+
+export default function UfoMap({ sightings = [], onSelect }) {
+  return (
+    <MapContainer
+      bounds={USA_BOUNDS}
+      maxBounds={MAX_BOUNDS}
+      maxBoundsViscosity={1.0}
+      minZoom={3}
+      preferCanvas={true}
+      className="ufo-map"
+    >
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attribution/">CARTO</a>'
+        url={`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
+      />
+
+      <VisibleSightings
+        sightings={sightings}
+        onSelect={onSelect}
+      />
     </MapContainer>
   );
 }

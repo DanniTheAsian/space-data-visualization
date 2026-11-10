@@ -1,12 +1,22 @@
-import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
+
+import { useMemo } from "react";
+import {
+  CircleMarker,
+  MapContainer,
+  Popup,
+  TileLayer,
+} from "react-leaflet";
+
 import "leaflet/dist/leaflet.css";
+import SightingPopup from "./SightingPopup";
+import "./SightingPopup.css";
 
-// Det område kortet starter med at vise (fastlands-USA)
+// Import JSON directly
+import nuforcData from "../../public/data/nuforc-results.json";
+
 const USA_BOUNDS = [[24, -125], [49.5, -66.5]];
-// Hvor langt man må trække kortet væk
-const MAX_BOUNDS = [[15, -135], [55, -55]];
+const MAX_BOUNDS = [[10, -180], [75, -50]];
 
-// Farve per UFO-form
 const SHAPE_COLORS = {
   fireball: "#ff7a1a",
   light: "#fff27a",
@@ -15,7 +25,54 @@ const SHAPE_COLORS = {
   circle: "#ff4fd8",
 };
 
-export default function UfoMap({ sightings, onSelect }) {
+// Create lookup once
+const nuforcById = new Map(
+  nuforcData.map((report) => [
+    String(report.id).trim(),
+    report,
+  ])
+);
+
+export default function UfoMap({ sightings = [], onSelect }) {
+
+  // Combine UAP and NUFORC data by ID
+  const combinedSightings = useMemo(() => {
+    return sightings
+      .filter(
+        (s) =>
+          s.lat != null &&
+          s.lng != null &&
+          Number.isFinite(Number(s.lat)) &&
+          Number.isFinite(Number(s.lng))
+      )
+      .map((s) => {
+        const report = nuforcById.get(String(s.id).trim());
+
+        return {
+          ...s,
+          ...report,
+
+          // Keep coordinates and dates from UAP
+          id: s.id,
+          lat: Number(s.lat),
+          lng: Number(s.lng),
+          date: s.date,
+          year: s.year,
+
+          // Get additional data from NUFORC
+          shape: report?.shape || s.shape,
+          city: report?.city ?? null,
+          state: report?.state ?? null,
+          country: report?.country ?? null,
+          summary: report?.summary ?? null,
+          explanation: report?.explanation ?? null,
+          reportedAt: report?.reportedAt ?? null,
+          mediaIncluded: report?.mediaIncluded ?? false,
+          href: report?.href ?? null,
+        };
+      });
+  }, [sightings]);
+
   return (
     <MapContainer
       bounds={USA_BOUNDS}
@@ -24,30 +81,47 @@ export default function UfoMap({ sightings, onSelect }) {
       minZoom={3}
       className="ufo-map"
     >
-    <TileLayer
-        attribution='&copy; <a 
-    href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 
-    contributors &copy; <a href="https://carto.com/attribution/">CARTO</a>'
-        url={`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}
-    {r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
-    />
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attribution/">CARTO</a>'
+        url={`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
+      />
 
-      {sightings.map((s) => {
-        const color = SHAPE_COLORS[s.shape] || "#cccccc";
+      {combinedSightings.map((s) => {
+        const shape = s.shape?.toLowerCase();
+        const color = SHAPE_COLORS[shape] || "#cccccc";
+
         return (
           <CircleMarker
             key={s.id}
             center={[s.lat, s.lng]}
             radius={5}
             pathOptions={{
-              color: color,
+              color,
               fillColor: color,
               fillOpacity: 0.85,
               weight: 1,
-              className: `ufo-dot ufo-${s.shape}`,
+              className: `ufo-dot ufo-${shape}`,
             }}
-            eventHandlers={{ click: () => onSelect(s) }}
-          />
+            eventHandlers={{
+              click: () => {
+                console.log("UAP ID:", s.id);
+                console.log("NUFORC Summary:", s.summary);
+
+                onSelect?.(s);
+              },
+            }}
+          >
+        <Popup
+          className="ufo-leaflet-popup"
+          maxWidth={300}
+          minWidth={200}
+          autoPan={true}
+          keepInView={true}
+          autoPanPadding={[50, 50]}
+        >
+          <SightingPopup sighting={s} />
+        </Popup>
+          </CircleMarker>
         );
       })}
     </MapContainer>

@@ -1,6 +1,7 @@
 
 import ObservationChart from "./Chart";
 import HistoricalTimeline from "./HistoricalTimeline";
+import ShapeChart from "./ShapeChart";
 import WordCloud from "./WordCloud";
 
 export default function SidePanel({
@@ -42,7 +43,7 @@ export default function SidePanel({
     );
   }
 
-  // Default view: graph, word cloud and cultural timeline
+  // Default view: UFO graphs and cultural timeline
   return (
     <div className="side-panel">
       <h2>UFO-observationer i {year}</h2>
@@ -59,10 +60,16 @@ export default function SidePanel({
         onYearChange={onYearChange}
       />
 
-      {/* Word cloud from main */}
+      {/* UFO shape chart from main */}
+      <ShapeChart
+        year={year}
+        sightings={sightings}
+      />
+
+      {/* Word cloud */}
       <WordCloud year={year} />
 
-      {/* Historical and cultural events */}
+      {/* Historical and cultural timeline */}
       <HistoricalTimeline year={year} />
     </div>
   );

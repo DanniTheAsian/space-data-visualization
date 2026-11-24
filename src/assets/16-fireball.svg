@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="fireball-grad" x1="6" y1="26" x2="27" y2="5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="50%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#eab308" />
+    </linearGradient>
+  </defs>
+  <path stroke="url(#fireball-grad)" d="M 7.2 17.5 C 11.5 11.8 18.5 8.5 26.5 5.5 C 23.8 9.2 23 11.2 26 11.5 C 22.5 14.2 21.5 15.8 24.5 16.5 C 20.5 19.8 17.5 22.5 14.5 24.8" />
+  <circle cx="11" cy="21" r="5" stroke="url(#fireball-grad)" />
+</svg>

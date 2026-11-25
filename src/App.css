@@ -1,37 +1,41 @@
-/* To kolonner: kort til venstre, panel til højre */
+
+/* ========================================
+   MAIN DASHBOARD
+======================================== */
+
 .dashboard {
   display: grid;
-  grid-template-columns: 3fr 1fr;
+  grid-template-columns: minmax(0, 3fr) minmax(320px, 1fr);
+  width: 100%;
   height: 100vh;
+  overflow: hidden;
+  background: #11141b;
+  color: #e5e7eb;
 }
 
-/* Venstre side: kort øverst, slider nederst */
+/* Left: UFO map and slider */
 .left {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
+  overflow: hidden;
 }
 
 .ufo-map {
-  flex: 1; /* kortet fylder al pladsen over slideren */
-}
-
-.year-slider {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 16px;
-  background: #11141b;
-}
-
-.year-slider input {
   flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
-/* Højre side kan scrolles, hvis indholdet er langt */
+/* Right: charts, WordCloud and timeline */
 .right {
+  min-width: 0;
+  min-height: 0;
   overflow-y: auto;
   padding: 24px;
+  background: #161923;
 }
 
 .right img {
@@ -39,66 +43,422 @@
   border-radius: 8px;
 }
 
-/* Gløden på prikkerne */
-.ufo-fireball { filter: drop-shadow(0 0 5px #ff7a1a); }
-.ufo-light    { filter: drop-shadow(0 0 5px #fff27a); }
-.ufo-triangle { filter: drop-shadow(0 0 5px #39ff14); }
-.ufo-disk     { filter: drop-shadow(0 0 5px #00e5ff); }
-.ufo-circle   { filter: drop-shadow(0 0 5px #ff4fd8); }
 
+/* ========================================
+   UFO MARKER COLORS AND GLOW
+======================================== */
 
-/* Map view selector */
-.map-view-selector {
-  margin: 20px 0 12px;
+.ufo-fireball {
+  filter: drop-shadow(0 0 5px #ff7a1a);
 }
 
-.map-view-selector h3 {
-  margin-bottom: 12px;
-  font-size: 16px;
-  color: #ffffff;
+.ufo-light {
+  filter: drop-shadow(0 0 5px #fff27a);
 }
 
-.map-view-buttons {
+.ufo-triangle {
+  filter: drop-shadow(0 0 5px #39ff14);
+}
+
+.ufo-disk {
+  filter: drop-shadow(0 0 5px #00e5ff);
+}
+
+.ufo-circle {
+  filter: drop-shadow(0 0 5px #ff4fd8);
+}
+
+
+/* ========================================
+   COMPACT YEAR SLIDER
+======================================== */
+
+.year-slider {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 12px 16px;
+  background: #11141b;
+  border-top: 1px solid #303446;
+}
+
+/* Year and buttons in one row */
+.slider-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
+  gap: 12px;
+}
+
+.slider-top label {
+  color: #e5e7eb;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.slider-top label strong {
+  color: #c4a2ff;
+  font-size: 18px;
+}
+
+/* Year range slider */
+.year-slider input[type="range"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 4px 0;
+  cursor: pointer;
+  accent-color: #a78bfa;
+}
+
+
+/* ========================================
+   QUICK ACTION BUTTONS
+======================================== */
+
+.slider-quick-actions {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.map-view-buttons button {
-  background: #25293d;
-  color: #e5e7eb;
+.mini-play-button,
+.slider-settings-button,
+.reverse-button {
+  padding: 8px 12px;
+
   border: 1px solid #41445c;
   border-radius: 8px;
-  padding: 10px 14px;
-  cursor: pointer;
+
+  background: #25293d;
+  color: #e5e7eb;
+
   font-size: 13px;
-  transition: all 0.2s ease;
+  font-weight: 500;
+
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
-.map-view-buttons button:hover {
-  background: #393451;
-}
-
-.map-view-buttons button.active {
+/* Purple Play / Pause button */
+.mini-play-button {
   background: #7548b8;
   border-color: #b794f4;
   color: white;
+}
+
+.mini-play-button:hover {
+  background: #8960c7;
+}
+
+/* More / Less button */
+.slider-settings-button:hover,
+.reverse-button:hover:not(:disabled) {
+  background: #393451;
+  border-color: #b794f4;
+}
+
+.reverse-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* ========================================
+   EXPANDABLE ADVANCED CONTROLS
+======================================== */
+
+/* Hidden by default */
+.advanced-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  max-height: 0;
+  padding: 0 14px;
+  margin-top: 0;
+
+  border: 0 solid #41445c;
+  border-radius: 10px;
+
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  pointer-events: none;
+
+  transition:
+    max-height 0.3s ease,
+    padding 0.3s ease,
+    margin 0.3s ease,
+    opacity 0.2s ease,
+    visibility 0.2s ease;
+}
+
+/* Visible when More is clicked */
+.advanced-controls.is-open {
+  max-height: 400px;
+  padding: 14px;
+  margin-top: 4px;
+
+  border-width: 1px;
+  background: #191d2a;
+
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Reverse button and playback status */
+.reverse-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.reverse-control span {
+  color: #aeb4ca;
+  font-size: 12px;
+}
+
+
+/* ========================================
+   PLAYBACK SPEED
+======================================== */
+
+.playback-speed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.playback-speed > label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #c8c8d8;
+}
+
+/* 0.5x, 1x, 2x, 4x horizontally */
+.speed-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.speed-button {
+  min-width: 0;
+  padding: 10px 6px;
+
+  background: #25293d;
+  color: #c8c8d8;
+
+  border: 1px solid #41445c;
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.speed-button:hover {
+  background: #393451;
+  border-color: #8b72bd;
+}
+
+/* Selected playback speed */
+.speed-button.active {
+  background: #7548b8;
+  border-color: #b794f4;
+  color: #ffffff;
   font-weight: 600;
 }
 
-/* Legend */
-.map-legend {
-  margin-bottom: 20px;
-  padding: 10px 12px;
-  background: #1b2030;
-  border-radius: 8px;
-  color: #bfc4d4;
-  font-size: 13px;
+
+/* ========================================
+   YEAR UPDATE PROGRESS BAR
+======================================== */
+
+.year-progress {
+  width: 100%;
+}
+
+.progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-bottom: 9px;
+  font-size: 12px;
+  color: #c8c8d8;
+}
+
+/* Progress bar background */
+.progress-track {
+  width: 100%;
+  height: 6px;
+
+  background: #25293d;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* Animated progress */
+.progress-fill {
+  width: 100%;
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    #7548b8,
+    #b794f4,
+    #c4a2ff
+  );
+
+  border-radius: 20px;
+
+  transform: scaleX(0);
+  transform-origin: left center;
+
+  animation-name: fill-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Fill from 0% to 100% */
+@keyframes fill-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
 }
 
 
+/* ========================================
+   KEYBOARD ACCESSIBILITY
+======================================== */
+
+.mini-play-button:focus-visible,
+.slider-settings-button:focus-visible,
+.reverse-button:focus-visible,
+.speed-button:focus-visible {
+  outline: 2px solid #c4a2ff;
+  outline-offset: 2px;
+}
+
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
 @media (max-width: 890px) {
   .dashboard {
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .left {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .ufo-map {
+    flex: none;
+    height: 55vh;
+    min-height: 320px;
+  }
+
+  .right {
+    overflow-y: visible;
+    padding: 20px;
+  }
+
+  .year-slider {
+    padding: 12px 16px;
+  }
+}
+
+/* Small mobile screens */
+@media (max-width: 480px) {
+  .year-slider {
+    padding: 12px;
+  }
+
+  .slider-top {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .slider-quick-actions {
+    gap: 6px;
+  }
+
+  .mini-play-button,
+  .slider-settings-button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .speed-buttons {
+    gap: 6px;
+  }
+
+  .speed-button {
+    padding: 9px 4px;
+    font-size: 12px;
+  }
+
+  .advanced-controls.is-open {
+    padding: 12px;
+  }
+
+  .right {
+    padding: 16px;
+  }
+}
+
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .advanced-controls,
+  .mini-play-button,
+  .slider-settings-button,
+  .reverse-button,
+  .speed-button {
+    transition: none;
+  }
+
+  .progress-fill {
+    animation: none;
+    transform: scaleX(0);
   }
 }

@@ -1,48 +1,113 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2025;
+const BASE_INTERVAL = 800;
+
+const SPEEDS = [
+  { label: "0.5×", value: 0.5 },
+  { label: "1×", value: 1 },
+  { label: "2×", value: 2 },
+  { label: "4×", value: 4 },
+];
 
 export default function YearSlider({ year, onChange }) {
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [direction, setDirection] = useState("paused");
+  const [playbackSpeed, setPlaybackSpeed] = useState(1);
+  const [isExpanded, setIsExpanded] = useState(false);
 
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  const intervalMs = BASE_INTERVAL / playbackSpeed;
+  const isPlaying = direction !== "paused";
+
+  // Automatically move forward or backward
   useEffect(() => {
     if (!isPlaying) return;
 
-    // Stop when reaching the final year
-    if (year >= MAX_YEAR) {
-      setIsPlaying(false);
+    if (
+      (direction === "forward" && year >= MAX_YEAR) ||
+      (direction === "reverse" && year <= MIN_YEAR)
+    ) {
+      setDirection("paused");
       return;
     }
 
     const timer = setTimeout(() => {
-      onChange(year + 1);
-    }, 800); // 800 milliseconds per year
+      const nextYear =
+        direction === "forward" ? year + 1 : year - 1;
+
+      onChangeRef.current(nextYear);
+    }, intervalMs);
 
     return () => clearTimeout(timer);
-  }, [isPlaying, year, onChange]);
+  }, [direction, year, intervalMs, isPlaying]);
 
-  const handlePlay = () => {
-    // Restart from MIN_YEAR if at the end
+  // Compact Play/Pause button
+  const togglePlayback = () => {
+    if (isPlaying) {
+      setDirection("paused");
+      return;
+    }
+
     if (year >= MAX_YEAR) {
       onChange(MIN_YEAR);
     }
 
-    setIsPlaying(true);
+    setDirection("forward");
   };
 
+  // Reverse playback
+  const handleReverse = () => {
+    if (year <= MIN_YEAR) {
+      onChange(MAX_YEAR);
+    }
+
+    setDirection("reverse");
+  };
+
+  // Manual slider control
   const handleSliderChange = (e) => {
-    setIsPlaying(false);
+    setDirection("paused");
     onChange(Number(e.target.value));
   };
 
   return (
     <div className="year-slider">
-      <label htmlFor="year">
-        Year: <strong>{year}</strong>
-      </label>
 
+      {/* Always visible compact controls */}
+      <div className="slider-top">
+        <label htmlFor="year">
+          Year: <strong>{year}</strong>
+        </label>
+
+        <div className="slider-quick-actions">
+          <button
+            type="button"
+            className="mini-play-button"
+            onClick={togglePlayback}
+          >
+            {isPlaying ? "⏸ Pause" : "▶ Play"}
+          </button>
+
+          <button
+            type="button"
+            className="slider-settings-button"
+            aria-expanded={isExpanded}
+            aria-controls="playback-options"
+            onClick={() => setIsExpanded(!isExpanded)}
+          >
+            ⚙ {isExpanded ? "Less" : "More"}
+          </button>
+        </div>
+      </div>
+
+      {/* Year slider is always visible */}
       <input
         id="year"
         type="range"
@@ -52,20 +117,96 @@ export default function YearSlider({ year, onChange }) {
         onChange={handleSliderChange}
       />
 
-      <div className="slider-controls">
-        <button
-          onClick={handlePlay}
-          disabled={isPlaying}
-        >
-          ▶ Play
-        </button>
+      {/* Expandable advanced controls */}
+      <div
+        id="playback-options"
+        className={
+          isExpanded
+            ? "advanced-controls is-open"
+            : "advanced-controls"
+        }
+        aria-hidden={!isExpanded}
+      >
 
-        <button
-          onClick={() => setIsPlaying(false)}
-          disabled={!isPlaying}
-        >
-          ⏸ Pause
-        </button>
+        {/* Reverse playback */}
+        <div className="reverse-control">
+          <button
+            type="button"
+            className="reverse-button"
+            onClick={handleReverse}
+            disabled={direction === "reverse"}
+          >
+            ◀ Reverse
+          </button>
+
+          <span>
+            {direction === "reverse"
+              ? "Playing backwards"
+              : direction === "forward"
+              ? "Playing forwards"
+              : "Paused"}
+          </span>
+        </div>
+
+        {/* Speed selection */}
+        <div className="playback-speed">
+          <label>Playback speed</label>
+
+          <div
+            className="speed-buttons"
+            role="group"
+            aria-label="Playback speed"
+          >
+            {SPEEDS.map((speed) => (
+              <button
+                key={speed.value}
+                type="button"
+                className={
+                  playbackSpeed === speed.value
+                    ? "speed-button active"
+                    : "speed-button"
+                }
+                aria-pressed={
+                  playbackSpeed === speed.value
+                }
+                onClick={() =>
+                  setPlaybackSpeed(speed.value)
+                }
+              >
+                {speed.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Progress until next year */}
+        <div className="year-progress">
+          <div className="progress-label">
+            <span>
+              {direction === "reverse"
+                ? "Previous year update"
+                : "Next year update"}
+            </span>
+
+            <span>
+              {isPlaying
+                ? `${(intervalMs / 1000).toFixed(2)}s / year`
+                : "Paused"}
+            </span>
+          </div>
+
+          <div className="progress-track">
+            {isPlaying && (
+              <div
+                key={`${year}-${playbackSpeed}-${direction}`}
+                className="progress-fill"
+                style={{
+                  animationDuration: `${intervalMs}ms`,
+                }}
+              />
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

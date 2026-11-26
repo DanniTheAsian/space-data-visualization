@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+
+const EMPTY = [];
 import UfoMap from "./components/UfoMap";
 import YearSlider from "./components/YearSlider";
 import SidePanel from "./components/SidePanel";
@@ -21,13 +23,23 @@ useEffect(() => {
     .catch((err) => setError(err.message));
 }, []);
 
+  // Group sightings by year once, so each year gets a stable array.
+  // That lets the map cache its cluster index per year.
+  const sightingsByYear = useMemo(() => {
+    const byYear = new Map();
+    for (const s of sightings ?? []) {
+      const year = Number(s.year);
+      if (!byYear.has(year)) byYear.set(year, []);
+      byYear.get(year).push(s);
+    }
+    return byYear;
+  }, [sightings]);
+
 if (error) return <p style={{ color: "white", padding: 24 }}>Fejl: {error}</p>;
 if (!sightings) return <p style={{ color: "white", padding: 24 }}>Indlæser data…</p>;
 
   // The map, chart and cultural timeline all use the same selected year.
-  const sightingsThisYear = sightings.filter(
-    (s) => Number(s.year) === selectedYear
-  );
+  const sightingsThisYear = sightingsByYear.get(selectedYear) ?? EMPTY;
 
   function handleYearChange(nextYear) {
     setSelectedYear(Number(nextYear));

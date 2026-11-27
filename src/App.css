@@ -39,7 +39,8 @@
   border-radius: 8px;
 }
 
-/* Gløden på prikkerne */
+/* Gløden på ikonerne */
+.ufo-icon     { filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35)); }
 .ufo-fireball { filter: drop-shadow(0 0 5px #ff7a1a); }
 .ufo-light    { filter: drop-shadow(0 0 5px #fff27a); }
 .ufo-triangle { filter: drop-shadow(0 0 5px #39ff14); }

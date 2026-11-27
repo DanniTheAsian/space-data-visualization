@@ -1,7 +1,8 @@
 
 import { useMemo, useState } from "react";
+import L from "leaflet";
 import {
-  CircleMarker,
+  Marker,
   MapContainer,
   Popup,
   TileLayer,
@@ -24,6 +25,46 @@ const SHAPE_COLORS = {
   disk: "#00e5ff",
   circle: "#ff4fd8",
 };
+
+const DEFAULT_ICON_COLOR = "#e2e8f0";
+const ICON_SIZE = 22;
+
+// Load all shape icons (e.g. "../assets/16-fireball.svg" -> "fireball")
+const svgFiles = import.meta.glob("../assets/[0-9][0-9]-*.svg", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+const shapeSvgs = Object.fromEntries(
+  Object.entries(svgFiles).map(([path, svg]) => [
+    path.split("/").pop().replace(/^\d+-/, "").replace(/\.svg$/, ""),
+    svg,
+  ])
+);
+
+// One reusable Leaflet icon per shape
+const iconCache = new Map();
+
+function getShapeIcon(shape) {
+  const key = shapeSvgs[shape] ? shape : "unknown";
+  if (iconCache.has(key)) return iconCache.get(key);
+
+  const color = SHAPE_COLORS[key] || DEFAULT_ICON_COLOR;
+  // Icons are drawn in dark slate; recolor so they show on the dark map
+  const svg = shapeSvgs[key].replaceAll("#1e293b", color);
+
+  const icon = L.icon({
+    iconUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+    iconSize: [ICON_SIZE, ICON_SIZE],
+    iconAnchor: [ICON_SIZE / 2, ICON_SIZE / 2],
+    popupAnchor: [0, -ICON_SIZE / 2],
+    className: `ufo-icon ufo-${key}`,
+  });
+
+  iconCache.set(key, icon);
+  return icon;
+}
 
 // Create lookup once
 const nuforcById = new Map(
@@ -88,20 +129,12 @@ function VisibleSightings({ sightings, onSelect }) {
 
   return visibleSightings.map((s) => {
     const shape = s.shape?.toLowerCase();
-    const color = SHAPE_COLORS[shape] || "#cccccc";
 
     return (
-      <CircleMarker
+      <Marker
         key={s.id}
-        center={[s.lat, s.lng]}
-        radius={5}
-        pathOptions={{
-          color,
-          fillColor: color,
-          fillOpacity: 0.85,
-          weight: 1,
-          className: `ufo-dot ufo-${shape}`,
-        }}
+        position={[s.lat, s.lng]}
+        icon={getShapeIcon(shape)}
         eventHandlers={{
           click: () => {
             console.log("UAP ID:", s.id);
@@ -121,7 +154,7 @@ function VisibleSightings({ sightings, onSelect }) {
         >
           <SightingPopup sighting={s} />
         </Popup>
-      </CircleMarker>
+      </Marker>
     );
   });
 }

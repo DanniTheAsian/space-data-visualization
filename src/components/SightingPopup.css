@@ -109,3 +109,60 @@
 .modal-link:hover {
   text-decoration: underline;
 }
+
+/* ---------- Supercluster clusters ---------- */
+.ufo-cluster {
+  background: rgba(0, 229, 255, 0.18);
+  border-radius: 50%;
+}
+
+.ufo-cluster div {
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  margin: 4px;
+  border-radius: 50%;
+  background: rgba(0, 229, 255, 0.55);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ufo-cluster span {
+  color: #0b0f1a;
+  font: 600 12px/1 system-ui, sans-serif;
+}
+
+/* List popup for many sightings at the same location */
+.ufo-cluster-list ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.ufo-cluster-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 2px;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ufo-cluster-list button:hover {
+  text-decoration: underline;
+}
+
+.ufo-cluster-list-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

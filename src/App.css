@@ -46,24 +46,35 @@
 
 /* ========================================
    UFO MARKER COLORS AND GLOW
+   Combined from main and shapes
 ======================================== */
 
+/* Default glow for all UFO shape icons */
+.ufo-icon {
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35));
+}
+
+/* Fireball */
 .ufo-fireball {
   filter: drop-shadow(0 0 5px #ff7a1a);
 }
 
+/* Light */
 .ufo-light {
   filter: drop-shadow(0 0 5px #fff27a);
 }
 
+/* Triangle */
 .ufo-triangle {
   filter: drop-shadow(0 0 5px #39ff14);
 }
 
+/* Disk */
 .ufo-disk {
   filter: drop-shadow(0 0 5px #00e5ff);
 }
 
+/* Circle */
 .ufo-circle {
   filter: drop-shadow(0 0 5px #ff4fd8);
 }

@@ -2,15 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import L from "leaflet";
 import Supercluster from "supercluster";
 import {
-  CircleMarker,
-  MapContainer,
   Marker,
+  MapContainer,
   Popup,
   TileLayer,
   useMap,
   useMapEvents,
 } from "react-leaflet";
-
 import "leaflet/dist/leaflet.css";
 import SightingPopup from "./SightingPopup";
 import "./SightingPopup.css";
@@ -26,15 +24,13 @@ const MAX_BOUNDS = [
   [75, -50],
 ];
 
-// Map zoom limits
 const MAP_MAX_ZOOM = 16;
 
-// Clustering settings
-// Above CLUSTER_MAX_ZOOM every sighting is shown as its own dot.
+// Supercluster settings
 const CLUSTER_MAX_ZOOM = 13;
-const CLUSTER_RADIUS = 50; // pixels
+const CLUSTER_RADIUS = 50;
 
-// UFO shape colors
+// Colors shared by map icons and popup lists
 const SHAPE_COLORS = {
   fireball: "#ff7a1a",
   light: "#fff27a",
@@ -43,12 +39,63 @@ const SHAPE_COLORS = {
   circle: "#ff4fd8",
 };
 
+const DEFAULT_ICON_COLOR = "#e2e8f0";
+const ICON_SIZE = 22;
+
+// Load the SVGs from src/assets (e.g. 16-fireball.svg -> fireball)
+const svgFiles = import.meta.glob("../assets/[0-9][0-9]-*.svg", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+const shapeSvgs = Object.fromEntries(
+  Object.entries(svgFiles).map(([path, svg]) => [
+    path.split("/").pop().replace(/^\d+-/, "").replace(/\.svg$/, ""),
+    svg,
+  ])
+);
+
+// Separate caches for individual UFO icons and cluster icons
+const shapeIconCache = new Map();
+const clusterIconCache = new Map();
+
 function shapeColor(shape) {
-  return SHAPE_COLORS[String(shape || "unknown").toLowerCase()] || "#cccccc";
+  const key = String(shape || "unknown").trim().toLowerCase();
+  return SHAPE_COLORS[key] || DEFAULT_ICON_COLOR;
 }
 
-// Cache one Supercluster index per sightings array (e.g. per year),
-// so going back to a year you have already seen is instant.
+function getShapeIcon(shape) {
+  const normalized = String(shape || "unknown").trim().toLowerCase();
+  const key = shapeSvgs[normalized] ? normalized : "unknown";
+
+  if (shapeIconCache.has(key)) return shapeIconCache.get(key);
+
+  // The shapes branch includes 24-unknown.svg as a fallback.
+  const sourceSvg = shapeSvgs[key] || shapeSvgs.unknown;
+  if (!sourceSvg) {
+    throw new Error("Missing UFO shape icon: src/assets/24-unknown.svg");
+  }
+
+  const svg = sourceSvg.replaceAll("#1e293b", shapeColor(key));
+  const icon = L.icon({
+    iconUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+    iconSize: [ICON_SIZE, ICON_SIZE],
+    iconAnchor: [ICON_SIZE / 2, ICON_SIZE / 2],
+    popupAnchor: [0, -ICON_SIZE / 2],
+    className: `ufo-icon ufo-${key}`,
+  });
+
+  shapeIconCache.set(key, icon);
+  return icon;
+}
+
+function getSightingShape(s, nuforcById) {
+  const report = nuforcById.get(String(s.id).trim());
+  return report?.shape || s.shape || "unknown";
+}
+
+// Cache one Supercluster index per sightings array (e.g. per year)
 const indexCache = new WeakMap();
 
 function getIndex(sightings) {
@@ -64,7 +111,7 @@ function getIndex(sightings) {
     points.push({
       type: "Feature",
       properties: s,
-      // GeoJSON uses [lng, lat]
+      // GeoJSON uses [longitude, latitude]
       geometry: { type: "Point", coordinates: [lng, lat] },
     });
   }
@@ -79,23 +126,18 @@ function getIndex(sightings) {
   return index;
 }
 
-// Merge the NUFORC report details into a sighting.
-// Only done for the sighting the user clicks, not for every point.
+// Load extra NUFORC details only for the sighting that is clicked
 function enrichSighting(s, nuforcById) {
   const report = nuforcById.get(String(s.id).trim());
 
   return {
     ...s,
     ...report,
-
-    // Keep original coordinates and date
     id: s.id,
     lat: Number(s.lat),
     lng: Number(s.lng),
     date: s.date,
     year: s.year,
-
-    // UFO report details
     shape: report?.shape || s.shape,
     city: report?.city ?? s.city ?? null,
     state: report?.state ?? s.state ?? null,
@@ -108,24 +150,18 @@ function enrichSighting(s, nuforcById) {
   };
 }
 
-// Current map view as a Supercluster bbox + integer zoom.
-// The bounds are padded a little so dots just outside the screen
-// are already drawn while panning.
 function getView(map) {
-  const b = map.getBounds().pad(0.2);
+  const bounds = map.getBounds().pad(0.2);
   return {
-    bbox: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()],
+    bbox: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
     zoom: Math.round(map.getZoom()),
   };
 }
 
-// Cluster icons are cached per size and count.
-const iconCache = new Map();
-
 function clusterIcon(count) {
   const size = count < 10 ? 28 : count < 100 ? 36 : count < 1000 ? 46 : 56;
   const key = `${size}-${count}`;
-  let icon = iconCache.get(key);
+  let icon = clusterIconCache.get(key);
 
   if (!icon) {
     const label = count >= 1000 ? `${(count / 1000).toFixed(1)}k` : count;
@@ -134,30 +170,27 @@ function clusterIcon(count) {
       className: "ufo-cluster",
       iconSize: [size, size],
     });
-    iconCache.set(key, icon);
+    clusterIconCache.set(key, icon);
   }
+
   return icon;
 }
 
-// Render clusters and single sightings for the visible part of the map
 function ClusteredSightings({ sightings, onSelect, nuforcById }) {
   const map = useMap();
   const [view, setView] = useState(() => getView(map));
 
-  // moveend also fires after a zoom
   useMapEvents({
     moveend: () => setView(getView(map)),
   });
 
   const index = useMemo(() => getIndex(sightings), [sightings]);
-
   const features = useMemo(
     () => index.getClusters(view.bbox, view.zoom),
     [index, view]
   );
 
-  // The one open popup. It belongs to a specific index, so it
-  // disappears automatically when the year (and index) changes.
+  // Keep only the popup belonging to the current sightings index
   const [popup, setPopup] = useState(null);
   const activePopup = popup?.index === index ? popup : null;
 
@@ -182,24 +215,23 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
       return;
     }
 
-    // Many sightings at (almost) the same coordinates – they will
-    // never split up, so show them as a list instead.
+    // Coincident sightings cannot split further: show a list instead
     setPopup({
       index,
       type: "list",
       position: [lat, lng],
       sightings: index
         .getLeaves(clusterId, Infinity)
-        .map((f) => f.properties)
+        .map((feature) => feature.properties)
         .sort((a, b) => String(b.date).localeCompare(String(a.date))),
     });
   }
 
   return (
     <>
-      {features.map((f) => {
-        const [lng, lat] = f.geometry.coordinates;
-        const props = f.properties;
+      {features.map((feature) => {
+        const [lng, lat] = feature.geometry.coordinates;
+        const props = feature.properties;
 
         if (props.cluster) {
           return (
@@ -214,24 +246,14 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
           );
         }
 
-        const color = shapeColor(props.shape);
-        const shape = String(props.shape || "unknown").toLowerCase();
+        const shape = getSightingShape(props, nuforcById);
 
         return (
-          <CircleMarker
+          <Marker
             key={props.id}
-            center={[lat, lng]}
-            radius={5}
-            pathOptions={{
-              color,
-              fillColor: color,
-              fillOpacity: 0.85,
-              weight: 1,
-              className: `ufo-dot ufo-${shape}`,
-            }}
-            eventHandlers={{
-              click: () => openSighting(props),
-            }}
+            position={[lat, lng]}
+            icon={getShapeIcon(shape)}
+            eventHandlers={{ click: () => openSighting(props) }}
           />
         );
       })}
@@ -261,17 +283,20 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
                 {activePopup.sightings.length} SIGHTINGS AT THIS LOCATION
               </span>
               <ul>
-                {activePopup.sightings.map((s) => (
-                  <li key={s.id}>
-                    <button type="button" onClick={() => openSighting(s)}>
-                      <span
-                        className="ufo-cluster-list-dot"
-                        style={{ background: shapeColor(s.shape) }}
-                      />
-                      {s.date} · {s.shape || "unknown"}
-                    </button>
-                  </li>
-                ))}
+                {activePopup.sightings.map((s) => {
+                  const shape = getSightingShape(s, nuforcById);
+                  return (
+                    <li key={s.id}>
+                      <button type="button" onClick={() => openSighting(s)}>
+                        <span
+                          className="ufo-cluster-list-dot"
+                          style={{ background: shapeColor(shape) }}
+                        />
+                        {s.date} · {shape}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
@@ -284,7 +309,7 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
 export default function UfoMap({ sightings = [], onSelect }) {
   const [nuforcById, setNuforcById] = useState(() => new Map());
 
-  // Load optional NUFORC details from the public folder
+  // Fetch optional report details from the public folder; do not import it
   useEffect(() => {
     const controller = new AbortController();
 
@@ -294,24 +319,15 @@ export default function UfoMap({ sightings = [], onSelect }) {
           `${import.meta.env.BASE_URL}data/nuforc-results.json`,
           { signal: controller.signal }
         );
-
-        if (!response.ok) {
-          return;
-        }
+        if (!response.ok) return;
 
         const reports = await response.json();
-
-        if (!Array.isArray(reports)) {
-          return;
-        }
+        if (!Array.isArray(reports)) return;
 
         const lookup = new Map(
           reports.map((report) => [String(report.id).trim(), report])
         );
-
-        if (!controller.signal.aborted) {
-          setNuforcById(lookup);
-        }
+        if (!controller.signal.aborted) setNuforcById(lookup);
       } catch (error) {
         if (error.name !== "AbortError") {
           console.warn("Could not load additional NUFORC data:", error);
@@ -320,7 +336,6 @@ export default function UfoMap({ sightings = [], onSelect }) {
     }
 
     loadNuforcData();
-
     return () => controller.abort();
   }, []);
 

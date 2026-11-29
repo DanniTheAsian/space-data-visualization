@@ -41,6 +41,7 @@ const SHAPE_COLORS = {
 
 const DEFAULT_ICON_COLOR = "#e2e8f0";
 const ICON_SIZE = 22;
+const EMPTY_SIGHTINGS = [];
 
 // Load the SVGs from src/assets (e.g. 16-fireball.svg -> fireball)
 const svgFiles = import.meta.glob("../assets/[0-9][0-9]-*.svg", {
@@ -306,7 +307,13 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
   );
 }
 
-export default function UfoMap({ sightings = [], onSelect }) {
+export default function UfoMap({
+  sightings = [],
+  onSelect,
+  shapeFilter = "all",
+  showSightings = true,
+  onShapeCountsChange,
+}) {
   const [nuforcById, setNuforcById] = useState(() => new Map());
 
   // Fetch optional report details from the public folder; do not import it
@@ -339,6 +346,44 @@ export default function UfoMap({ sightings = [], onSelect }) {
     return () => controller.abort();
   }, []);
 
+  // Count sightings in the selected year, using the SAME shape lookup
+  // as the map. Count only sightings with valid coordinates, like Supercluster.
+  const shapeCounts = useMemo(() => {
+    const counts = { all: 0 };
+
+    for (const sighting of sightings) {
+      const lat = Number(sighting.lat);
+      const lng = Number(sighting.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+
+      const shape = String(getSightingShape(sighting, nuforcById))
+        .trim()
+        .toLowerCase() || "unknown";
+
+      counts.all += 1;
+      counts[shape] = (counts[shape] ?? 0) + 1;
+    }
+
+    return counts;
+  }, [sightings, nuforcById]);
+
+  // Update the dropdown counts when the year or NUFORC details change.
+  useEffect(() => {
+    onShapeCountsChange?.(shapeCounts);
+  }, [shapeCounts, onShapeCountsChange]);
+
+  // Filter before clustering; hiding the layer does not change counts.
+  const visibleSightings = useMemo(() => {
+    if (!showSightings) return EMPTY_SIGHTINGS;
+    if (shapeFilter === "all") return sightings;
+
+    return sightings.filter((sighting) =>
+      String(getSightingShape(sighting, nuforcById))
+        .trim()
+        .toLowerCase() === shapeFilter
+    );
+  }, [sightings, nuforcById, shapeFilter, showSightings]);
+
   return (
     <MapContainer
       bounds={USA_BOUNDS}
@@ -357,7 +402,7 @@ export default function UfoMap({ sightings = [], onSelect }) {
       />
 
       <ClusteredSightings
-        sightings={sightings}
+        sightings={visibleSightings}
         onSelect={onSelect}
         nuforcById={nuforcById}
       />

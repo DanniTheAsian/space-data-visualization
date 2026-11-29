@@ -1,6 +1,6 @@
 
 /* ========================================
-   MAIN DASHBOARD
+   MAIN DASHBOARD LAYOUT
 ======================================== */
 
 .dashboard {
@@ -13,7 +13,6 @@
   color: #e5e7eb;
 }
 
-/* Left: UFO map and slider */
 .left {
   display: flex;
   flex-direction: column;
@@ -29,7 +28,6 @@
   min-height: 0;
 }
 
-/* Right: charts, WordCloud and timeline */
 .right {
   min-width: 0;
   min-height: 0;
@@ -43,45 +41,36 @@
   border-radius: 8px;
 }
 
-
 /* ========================================
-   UFO MARKER COLORS AND GLOW
-   Combined from main and shapes
+   UFO SHAPE ICON COLORS AND GLOW
 ======================================== */
 
-/* Default glow for all UFO shape icons */
 .ufo-icon {
   filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35));
 }
 
-/* Fireball */
 .ufo-fireball {
   filter: drop-shadow(0 0 5px #ff7a1a);
 }
 
-/* Light */
 .ufo-light {
   filter: drop-shadow(0 0 5px #fff27a);
 }
 
-/* Triangle */
 .ufo-triangle {
   filter: drop-shadow(0 0 5px #39ff14);
 }
 
-/* Disk */
 .ufo-disk {
   filter: drop-shadow(0 0 5px #00e5ff);
 }
 
-/* Circle */
 .ufo-circle {
   filter: drop-shadow(0 0 5px #ff4fd8);
 }
 
-
 /* ========================================
-   COMPACT YEAR SLIDER
+   YEAR SLIDER
 ======================================== */
 
 .year-slider {
@@ -98,7 +87,13 @@
   border-top: 1px solid #303446;
 }
 
-/* Year and buttons in one row */
+/* Slider card in the right column */
+.right > .year-slider {
+  background: #1b2030;
+  border: 1px solid #34394f;
+  border-radius: 12px;
+}
+
 .slider-top {
   display: flex;
   align-items: center;
@@ -118,7 +113,6 @@
   font-size: 18px;
 }
 
-/* Year range slider */
 .year-slider input[type="range"] {
   display: block;
   width: 100%;
@@ -128,9 +122,8 @@
   accent-color: #a78bfa;
 }
 
-
 /* ========================================
-   QUICK ACTION BUTTONS
+   PLAY / PAUSE AND QUICK ACTIONS
 ======================================== */
 
 .slider-quick-actions {
@@ -143,7 +136,6 @@
 .slider-settings-button,
 .reverse-button {
   padding: 8px 12px;
-
   border: 1px solid #41445c;
   border-radius: 8px;
 
@@ -152,7 +144,6 @@
 
   font-size: 13px;
   font-weight: 500;
-
   white-space: nowrap;
   cursor: pointer;
 
@@ -161,18 +152,16 @@
     border-color 0.2s ease;
 }
 
-/* Purple Play / Pause button */
 .mini-play-button {
   background: #7548b8;
   border-color: #b794f4;
-  color: white;
+  color: #fff;
 }
 
 .mini-play-button:hover {
   background: #8960c7;
 }
 
-/* More / Less button */
 .slider-settings-button:hover,
 .reverse-button:hover:not(:disabled) {
   background: #393451;
@@ -184,12 +173,10 @@
   cursor: not-allowed;
 }
 
-
 /* ========================================
-   EXPANDABLE ADVANCED CONTROLS
+   EXPANDABLE PLAYBACK CONTROLS
 ======================================== */
 
-/* Hidden by default */
 .advanced-controls {
   display: flex;
   flex-direction: column;
@@ -215,7 +202,6 @@
     visibility 0.2s ease;
 }
 
-/* Visible when More is clicked */
 .advanced-controls.is-open {
   max-height: 400px;
   padding: 14px;
@@ -229,7 +215,6 @@
   pointer-events: auto;
 }
 
-/* Reverse button and playback status */
 .reverse-control {
   display: flex;
   align-items: center;
@@ -242,7 +227,6 @@
   color: #aeb4ca;
   font-size: 12px;
 }
-
 
 /* ========================================
    PLAYBACK SPEED
@@ -261,7 +245,6 @@
   color: #c8c8d8;
 }
 
-/* 0.5x, 1x, 2x, 4x horizontally */
 .speed-buttons {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -294,17 +277,15 @@
   border-color: #8b72bd;
 }
 
-/* Selected playback speed */
 .speed-button.active {
   background: #7548b8;
   border-color: #b794f4;
-  color: #ffffff;
+  color: #fff;
   font-weight: 600;
 }
 
-
 /* ========================================
-   YEAR UPDATE PROGRESS BAR
+   YEAR-ADVANCE PROGRESS BAR
 ======================================== */
 
 .year-progress {
@@ -323,7 +304,6 @@
   color: #c8c8d8;
 }
 
-/* Progress bar background */
 .progress-track {
   width: 100%;
   height: 6px;
@@ -333,7 +313,6 @@
   overflow: hidden;
 }
 
-/* Animated progress */
 .progress-fill {
   width: 100%;
   height: 100%;
@@ -355,7 +334,6 @@
   animation-fill-mode: forwards;
 }
 
-/* Fill from 0% to 100% */
 @keyframes fill-progress {
   from {
     transform: scaleX(0);
@@ -366,6 +344,23 @@
   }
 }
 
+/* ========================================
+   SEPARATOR:
+   YEAR SLIDER -> DASHBOARD CONTROLS
+======================================== */
+
+.dashboard-controls-area {
+  margin-top: 24px;
+  margin-bottom: 24px;
+  padding-top: 24px;
+
+  border-top: 1px solid #41445c;
+}
+
+/* Let the wrapper control the spacing */
+.dashboard-controls-area .dc-panel {
+  margin-bottom: 0;
+}
 
 /* ========================================
    KEYBOARD ACCESSIBILITY
@@ -378,7 +373,6 @@
   outline: 2px solid #c4a2ff;
   outline-offset: 2px;
 }
-
 
 /* ========================================
    RESPONSIVE DESIGN
@@ -415,8 +409,15 @@
   }
 }
 
-/* Small mobile screens */
+/* ========================================
+   SMALL MOBILE SCREENS
+======================================== */
+
 @media (max-width: 480px) {
+  .right {
+    padding: 16px;
+  }
+
   .year-slider {
     padding: 12px;
   }
@@ -449,11 +450,12 @@
     padding: 12px;
   }
 
-  .right {
-    padding: 16px;
+  .dashboard-controls-area {
+    margin-top: 18px;
+    margin-bottom: 20px;
+    padding-top: 18px;
   }
 }
-
 
 /* ========================================
    REDUCED MOTION

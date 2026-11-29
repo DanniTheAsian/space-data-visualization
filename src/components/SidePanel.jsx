@@ -4,12 +4,20 @@ import HistoricalTimeline from "./HistoricalTimeline";
 import ShapeChart from "./ShapeChart";
 import WordCloud from "./WordCloud";
 
+const DEFAULT_VIEWS = {
+  observations: true,
+  shapes: true,
+  wordcloud: true,
+  timeline: true,
+};
+
 export default function SidePanel({
   sightings,
   year,
   sighting,
   onClose,
   onYearChange,
+  views = DEFAULT_VIEWS,
 }) {
   // Show details when a UFO sighting is selected
   if (sighting) {
@@ -19,7 +27,7 @@ export default function SidePanel({
     return (
       <div className="sighting-details">
         <button type="button" onClick={onClose}>
-          ← Back to the graphs
+          ← Back to visualizations
         </button>
 
         <h2>
@@ -37,40 +45,52 @@ export default function SidePanel({
           />
         )}
 
-        <h3>Witness description</h3>
+        <h3>Witness Description</h3>
         <p>{description}</p>
       </div>
     );
   }
 
-  // Default view: UFO graphs and cultural timeline
+  const hasVisibleViews = Object.values(views).some(Boolean);
+
   return (
     <div className="side-panel">
-      <h2>UFO-observationer i {year}</h2>
+      <h2>UFO Sightings in {year}</h2>
 
       <p>
-        Klik på en UFO-markør på kortet for at læse
-        vidnets beretning.
+        Click on a UFO marker on the map to explore
+        the witness report.
       </p>
 
-      {/* UFO observations graph */}
-      <ObservationChart
-        sightings={sightings}
-        year={year}
-        onYearChange={onYearChange}
-      />
+      {views.observations && (
+        <ObservationChart
+          sightings={sightings}
+          year={year}
+          onYearChange={onYearChange}
+        />
+      )}
 
-      {/* UFO shape chart from main */}
-      <ShapeChart
-        year={year}
-        sightings={sightings}
-      />
+      {views.shapes && (
+        <ShapeChart
+          year={year}
+          sightings={sightings}
+        />
+      )}
 
-      {/* Word cloud */}
-      <WordCloud year={year} />
+      {views.wordcloud && (
+        <WordCloud year={year} />
+      )}
 
-      {/* Historical and cultural timeline */}
-      <HistoricalTimeline year={year} />
+      {views.timeline && (
+        <HistoricalTimeline year={year} />
+      )}
+
+      {!hasVisibleViews && (
+        <p className="dashboard-empty">
+          No visualizations selected.
+          Open Dashboard Views to choose what to display.
+        </p>
+      )}
     </div>
   );
 }

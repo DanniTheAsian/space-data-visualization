@@ -15,6 +15,7 @@ import HeatmapLayer from "./HeatmapLayer";
 import MapControls from "./MapControls";
 import StateLayer from "./StateLayer";
 import { countByState } from "../lib/stateCounts";
+import { per100k, stateSummary } from "../lib/statePopulation";
 import "./SightingPopup.css";
 
 // Map boundaries
@@ -317,10 +318,17 @@ export default function UfoMap({ sightings = [], year, onSelect }) {
   // State under the mouse: { id, name } or null
   const [hoveredState, setHoveredState] = useState(null);
 
-  // Count for the hovered state in the selected year (also updates during Play)
-  const hoveredCount = hoveredState
-    ? (countByState(sightings).get(hoveredState.id) ?? 0)
-    : null;
+  // Numbers for the hovered state in the selected year (also updates during Play)
+  let hovered = null;
+  if (hoveredState) {
+    const count = countByState(sightings).get(hoveredState.id) ?? 0;
+    hovered = stateSummary(
+      hoveredState.name,
+      count,
+      per100k(count, hoveredState.id, year),
+      year
+    );
+  }
 
   // Fetch optional report details from the public folder; do not import it
   useEffect(() => {
@@ -395,9 +403,7 @@ export default function UfoMap({ sightings = [], year, onSelect }) {
         setShowStates((on) => !on);
         setHoveredState(null);
       }}
-      stateName={hoveredState?.name}
-      count={hoveredCount}
-      year={year}
+      hovered={hovered}
     />
     </div>
   );

@@ -37,15 +37,17 @@
   min-height: 0;
 }
 
-/* Map overlay: heatmap and states toggles + sighting count */
+/* Map overlay: heatmap and states toggles + state numbers and legend */
 .map-controls {
   position: absolute;
   top: 12px;
   right: 12px;
   z-index: 1000;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  max-width: 280px;
   padding: 8px 12px;
   border-radius: 8px;
   background: rgba(22, 25, 35, 0.92);
@@ -65,6 +67,32 @@
 
 .map-controls-hint {
   color: #9ca3af;
+  font-size: 12px;
+}
+
+.map-legend-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.map-legend-steps {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.map-legend-step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
 }
 
 .map-controls button {

@@ -51,6 +51,7 @@ if (!sightings) return <p style={{ color: "white", padding: 24 }}>Indlæser data
       <div className="left">
         <UfoMap
           sightings={sightingsThisYear}
+          year={selectedYear}
           onSelect={setSelectedSighting}
         />
       </div>

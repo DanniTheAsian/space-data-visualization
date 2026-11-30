@@ -11,6 +11,10 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import SightingPopup from "./SightingPopup";
+import HeatmapLayer from "./HeatmapLayer";
+import MapControls from "./MapControls";
+import StateLayer from "./StateLayer";
+import { countByState } from "../lib/stateCounts";
 import "./SightingPopup.css";
 
 // Map boundaries
@@ -306,8 +310,17 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
   );
 }
 
-export default function UfoMap({ sightings = [], onSelect }) {
+export default function UfoMap({ sightings = [], year, onSelect }) {
   const [nuforcById, setNuforcById] = useState(() => new Map());
+  const [showHeatmap, setShowHeatmap] = useState(false);
+  const [showStates, setShowStates] = useState(false);
+  // Staten musen er over: { id, name } eller null
+  const [hoveredState, setHoveredState] = useState(null);
+
+  // Antal for den hoverede stat i det valgte år (opdateres også under Play)
+  const hoveredCount = hoveredState
+    ? (countByState(sightings).get(hoveredState.id) ?? 0)
+    : null;
 
   // Fetch optional report details from the public folder; do not import it
   useEffect(() => {
@@ -340,6 +353,7 @@ export default function UfoMap({ sightings = [], onSelect }) {
   }, []);
 
   return (
+    <div className="map-wrapper">
     <MapContainer
       bounds={USA_BOUNDS}
       maxBounds={MAX_BOUNDS}
@@ -356,11 +370,35 @@ export default function UfoMap({ sightings = [], onSelect }) {
         url={`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
       />
 
-      <ClusteredSightings
-        sightings={sightings}
-        onSelect={onSelect}
-        nuforcById={nuforcById}
-      />
+      {showStates && (
+        <StateLayer sightings={sightings} year={year} onHover={setHoveredState} />
+      )}
+
+      {/* Heatmap erstatter markørerne, så tætheden er læsbar */}
+      {showHeatmap ? (
+        <HeatmapLayer sightings={sightings} />
+      ) : (
+        <ClusteredSightings
+          sightings={sightings}
+          onSelect={onSelect}
+          nuforcById={nuforcById}
+        />
+      )}
     </MapContainer>
+
+    {/* Uden for MapContainer, så klik på kontrollen ikke rammer kortet */}
+    <MapControls
+      showHeatmap={showHeatmap}
+      onToggleHeatmap={() => setShowHeatmap((on) => !on)}
+      showStates={showStates}
+      onToggleStates={() => {
+        setShowStates((on) => !on);
+        setHoveredState(null);
+      }}
+      stateName={hoveredState?.name}
+      count={hoveredCount}
+      year={year}
+    />
+    </div>
   );
 }

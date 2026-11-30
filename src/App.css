@@ -22,11 +22,65 @@
   overflow: hidden;
 }
 
+.map-wrapper {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
 .ufo-map {
   flex: 1;
   width: 100%;
   min-width: 0;
   min-height: 0;
+}
+
+/* Kontrol oven på kortet: antal observationer + heatmap til/fra */
+.map-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(22, 25, 35, 0.92);
+  color: #e5e7eb;
+  font-size: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.map-controls-toggles {
+  display: flex;
+  gap: 6px;
+}
+
+.map-controls-count strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.map-controls-hint {
+  color: #9ca3af;
+}
+
+.map-controls button {
+  padding: 4px 10px;
+  border: 1px solid #3b4252;
+  border-radius: 6px;
+  background: transparent;
+  color: #e5e7eb;
+  font: inherit;
+  cursor: pointer;
+}
+
+.map-controls button.active {
+  border-color: #ff7a1a;
+  background: #ff7a1a;
+  color: #11141b;
 }
 
 /* Right: charts, WordCloud and timeline */

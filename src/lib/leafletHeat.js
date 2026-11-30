@@ -1,4 +1,4 @@
-// Import-rækkefølgen er vigtig: først globalt L, derefter pluginet der tilføjer L.heatLayer
+// Import order matters: global L first, then the plugin that adds L.heatLayer
 import "./leafletGlobal";
 import "leaflet.heat";
 

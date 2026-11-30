@@ -314,10 +314,10 @@ export default function UfoMap({ sightings = [], year, onSelect }) {
   const [nuforcById, setNuforcById] = useState(() => new Map());
   const [showHeatmap, setShowHeatmap] = useState(false);
   const [showStates, setShowStates] = useState(false);
-  // Staten musen er over: { id, name } eller null
+  // State under the mouse: { id, name } or null
   const [hoveredState, setHoveredState] = useState(null);
 
-  // Antal for den hoverede stat i det valgte år (opdateres også under Play)
+  // Count for the hovered state in the selected year (also updates during Play)
   const hoveredCount = hoveredState
     ? (countByState(sightings).get(hoveredState.id) ?? 0)
     : null;
@@ -374,7 +374,7 @@ export default function UfoMap({ sightings = [], year, onSelect }) {
         <StateLayer sightings={sightings} year={year} onHover={setHoveredState} />
       )}
 
-      {/* Heatmap erstatter markørerne, så tætheden er læsbar */}
+      {/* The heatmap replaces the markers so the density is readable */}
       {showHeatmap ? (
         <HeatmapLayer sightings={sightings} />
       ) : (
@@ -386,7 +386,7 @@ export default function UfoMap({ sightings = [], year, onSelect }) {
       )}
     </MapContainer>
 
-    {/* Uden for MapContainer, så klik på kontrollen ikke rammer kortet */}
+    {/* Outside MapContainer so clicks on the controls do not reach the map */}
     <MapControls
       showHeatmap={showHeatmap}
       onToggleHeatmap={() => setShowHeatmap((on) => !on)}

@@ -37,7 +37,7 @@
   min-height: 0;
 }
 
-/* Kontrol oven på kortet: antal observationer + heatmap til/fra */
+/* Map overlay: heatmap and states toggles + sighting count */
 .map-controls {
   position: absolute;
   top: 12px;

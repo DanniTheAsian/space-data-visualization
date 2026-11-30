@@ -1,4 +1,4 @@
-// Kontrol oven på kortet: slå heatmap og stater til/fra + antal observationer i den hoverede stat
+// Map overlay: toggle heatmap and states + sighting count for the hovered state
 function Toggle({ label, on, onToggle }) {
   return (
     <button
@@ -8,7 +8,7 @@ function Toggle({ label, on, onToggle }) {
       className={on ? "active" : undefined}
       onClick={onToggle}
     >
-      {label} {on ? "til" : "fra"}
+      {label} {on ? "on" : "off"}
     </button>
   );
 }
@@ -26,19 +26,19 @@ export default function MapControls({
     <div className="map-controls">
       <div className="map-controls-toggles">
         <Toggle label="Heatmap" on={showHeatmap} onToggle={onToggleHeatmap} />
-        <Toggle label="Stater" on={showStates} onToggle={onToggleStates} />
+        <Toggle label="States" on={showStates} onToggle={onToggleStates} />
       </div>
 
       {showStates && (
         <div className="map-controls-count">
           {stateName ? (
             <>
-              {stateName}: <strong>{count.toLocaleString("da-DK")}</strong>{" "}
-              {count === 1 ? "observation" : "observationer"} i {year}
+              {stateName}: <strong>{count.toLocaleString("en-US")}</strong>{" "}
+              {count === 1 ? "sighting" : "sightings"} in {year}
             </>
           ) : (
             <span className="map-controls-hint">
-              Hold musen over en stat for at se antal observationer
+              Hover over a state to see its number of sightings
             </span>
           )}
         </div>

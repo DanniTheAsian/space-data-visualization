@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useMap } from "react-leaflet";
 import L from "../lib/leafletHeat";
 
-// Viser tætheden af observationer som et simpelt heatmap (leaflet.heat, canvas)
+// Shows sighting density as a simple heatmap (leaflet.heat, canvas)
 export default function HeatmapLayer({ sightings }) {
   const map = useMap();
 

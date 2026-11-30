@@ -1,10 +1,10 @@
 import { feature } from "topojson-client";
 import statesTopo from "us-atlas/states-10m.json";
 
-// US-statsgrænser som GeoJSON (koordinater i [lng, lat], id = FIPS-kode)
+// US state borders as GeoJSON (coordinates in [lng, lat], id = FIPS code)
 export const STATES = feature(statesTopo, statesTopo.objects.states);
 
-// Polygoner + bounding box pr. stat, så hvert punkt kun testes mod få stater
+// Polygons + bounding box per state, so each point is only tested against a few states
 const STATE_SHAPES = STATES.features.map((f) => {
   const polygons =
     f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
@@ -22,7 +22,7 @@ const STATE_SHAPES = STATES.features.map((f) => {
   return { id: f.id, polygons, bbox: [minX, minY, maxX, maxY] };
 });
 
-// Ray casting: er punktet inde i ringen?
+// Ray casting: is the point inside the ring?
 function inRing(x, y, ring) {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -35,7 +35,7 @@ function inRing(x, y, ring) {
   return inside;
 }
 
-// Inde i den ydre ring og ikke i et hul
+// Inside the outer ring and not in a hole
 function inPolygon(x, y, polygon) {
   if (!inRing(x, y, polygon[0])) return false;
   for (let i = 1; i < polygon.length; i++) {
@@ -53,10 +53,10 @@ function findState(lng, lat) {
   return null;
 }
 
-// Én optælling pr. sightings-array (dvs. pr. år), så den kun beregnes én gang
+// One count per sightings array (i.e. per year), so it is only computed once
 const countCache = new WeakMap();
 
-// Returnerer Map { FIPS-id -> antal observationer }
+// Returns Map { FIPS id -> number of sightings }
 export function countByState(sightings) {
   let counts = countCache.get(sightings);
   if (counts) return counts;

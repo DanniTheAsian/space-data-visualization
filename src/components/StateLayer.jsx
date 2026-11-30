@@ -3,8 +3,8 @@ import L from "leaflet";
 import { useMap } from "react-leaflet";
 import { STATES, countByState } from "../lib/stateCounts";
 
-// Egen pane over heatmappet (overlayPane 400) men under markørerne (markerPane 600),
-// så hover virker i begge tilstande, og markører stadig kan klikkes.
+// Own pane above the heatmap (overlayPane 400) but below the markers (markerPane 600),
+// so hovering works in both modes and markers stay clickable.
 const STATE_PANE = "states";
 
 const BASE_STYLE = {
@@ -18,9 +18,9 @@ const BASE_STYLE = {
 
 const HOVER_STYLE = { weight: 2, opacity: 0.9, fillOpacity: 0.08 };
 
-const fmt = (n) => n.toLocaleString("da-DK");
+const fmt = (n) => n.toLocaleString("en-US");
 
-// Statsgrænser; hover viser antal observationer i staten for det valgte år
+// State borders; hovering shows the number of sightings in that state for the selected year
 export default function StateLayer({ sightings, year, onHover }) {
   const map = useMap();
   const counts = useMemo(() => countByState(sightings), [sightings]);
@@ -38,8 +38,8 @@ export default function StateLayer({ sightings, year, onHover }) {
 
         l.bindTooltip(
           `<strong>${name}</strong><br>${fmt(count)} ${
-            count === 1 ? "observation" : "observationer"
-          } i ${year}`,
+            count === 1 ? "sighting" : "sightings"
+          } in ${year}`,
           { sticky: true, className: "state-tooltip" }
         );
 

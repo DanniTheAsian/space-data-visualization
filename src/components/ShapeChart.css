@@ -1,11 +1,14 @@
 .shape-chart {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   width: 100%;
   margin-top: 16px;
   color: var(--color-text);
   font-size: 12px;
+}
+
+.shape-chart-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* Shape name | bar | count */
@@ -35,4 +38,55 @@
 .shape-chart-count {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* Animates from zero to the natural height of the rows */
+.shape-chart-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 350ms ease,
+    opacity 350ms ease;
+}
+
+.shape-chart-more.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.shape-chart-more-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Inside the clipped area, so the gap animates along with the rows */
+.shape-chart-more-inner .shape-chart-rows {
+  padding-top: 8px;
+}
+
+.shape-chart-toggle {
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-raised);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.shape-chart-toggle:hover {
+  background: var(--color-hover);
+}
+
+.shape-chart-toggle:focus-visible {
+  outline: 2px solid var(--color-primary-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shape-chart-more {
+    transition: none;
+  }
 }

@@ -4,7 +4,7 @@
     width: 100%;
 }
 
-ul {
+.nav ul {
     display: flex;
     flex-direction: row;
     gap:10px;
@@ -16,7 +16,7 @@ ul {
 }
 
 
-li {
+.nav li {
     text-decoration: None;
     background: var(--color-nav);
     padding: 10px;
@@ -24,7 +24,7 @@ li {
     text-align: center;
 }
 
-a {
+.nav a {
     color: var(--color-nav-text);
     text-decoration: none;   
 }

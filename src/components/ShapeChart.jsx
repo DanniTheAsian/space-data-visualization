@@ -1,11 +1,40 @@
 
 import { COLORS, SHAPE_COLORS } from "../theme";
-import { useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 
 import { filterByPeriod } from "../lib/period";
 import "./ShapeChart.css";
 
+const TOP_COUNT = 5;
+
+function ShapeRows({ rows, maxCount }) {
+  return (
+    <div className="shape-chart-rows" role="list" aria-label="Observations by shape">
+      {rows.map(({ shape, count }) => (
+        <div className="shape-chart-row" role="listitem" key={shape}>
+          <span className="shape-chart-name">{shape}</span>
+
+          <div aria-hidden="true">
+            <div
+              className="shape-chart-bar"
+              style={{
+                width: `${(count / maxCount) * 100}%`,
+                backgroundColor: SHAPE_COLORS[shape] || COLORS.shapeDefault,
+              }}
+            />
+          </div>
+
+          <span className="shape-chart-count">{count}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Shows the most frequent shapes; the rest unfold with "Show more".
 export default function ShapeChart({ sightings = [], year }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const moreId = useId();
 
   const chartData = useMemo(() => {
     const counts = {};
@@ -36,24 +65,33 @@ export default function ShapeChart({ sightings = [], year }) {
   }
 
   return (
-    <div className="shape-chart" role="list" aria-label="Observations by shape">
-      {chartData.map(({ shape, count }) => (
-        <div className="shape-chart-row" role="listitem" key={shape}>
-          <span className="shape-chart-name">{shape}</span>
+    <div className="shape-chart">
+      <ShapeRows rows={chartData.slice(0, TOP_COUNT)} maxCount={maxCount} />
 
-          <div aria-hidden="true">
-            <div
-              className="shape-chart-bar"
-              style={{
-                width: `${(count / maxCount) * 100}%`,
-                backgroundColor: SHAPE_COLORS[shape] || COLORS.shapeDefault,
-              }}
-            />
+      {chartData.length > TOP_COUNT && (
+        <>
+          {/* Always rendered so the height can animate both ways */}
+          <div
+            id={moreId}
+            className={isExpanded ? "shape-chart-more is-open" : "shape-chart-more"}
+            inert={!isExpanded}
+          >
+            <div className="shape-chart-more-inner">
+              <ShapeRows rows={chartData.slice(TOP_COUNT)} maxCount={maxCount} />
+            </div>
           </div>
 
-          <span className="shape-chart-count">{count}</span>
-        </div>
-      ))}
+          <button
+            type="button"
+            className="shape-chart-toggle"
+            aria-expanded={isExpanded}
+            aria-controls={moreId}
+            onClick={() => setIsExpanded((open) => !open)}
+          >
+            {isExpanded ? "Show less" : "Show more"}
+          </button>
+        </>
+      )}
     </div>
   );
 }

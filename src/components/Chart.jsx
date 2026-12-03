@@ -142,6 +142,13 @@ export default function ObservationChart({
           />
 
           <Tooltip
+            contentStyle={{
+              backgroundColor: COLORS.card,
+              border: `1px solid ${COLORS.border}`,
+              borderRadius: 8,
+            }}
+            labelStyle={{ color: COLORS.text, fontWeight: 600 }}
+            itemStyle={{ color: COLORS.text }}
             labelFormatter={(value) =>
               showMonths ? `${value} ${year}` : `År ${value}`
             }

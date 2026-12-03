@@ -18,7 +18,7 @@ export default function SidePanel({
   onYearChange,
 }) {
   const [activeTab, setActiveTab] = useState(null);
-  const [period, setPeriod] = useState("year");
+  const [period, setPeriod] = useState("all");
 
   // null means all years
   const periodYear = period === "year" ? year : null;

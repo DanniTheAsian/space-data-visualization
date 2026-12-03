@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import SidePanel from "./components/SidePanel";
 import UfoMap from "./components/UfoMap";
 import YearSlider from "./components/YearSlider";
-import SidePanel from "./components/SidePanel";
 
 import { LAST_YEAR } from "./lib/period";
 import { filterByState } from "./lib/stateCounts";

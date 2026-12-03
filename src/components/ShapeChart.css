@@ -34,12 +34,15 @@
 .shape-chart-bar {
   height: 14px;
   min-width: 2px;
-  background: var(--color-primary-light);
+  background: var(--color-primary);
   border-radius: 0 4px 4px 0;
 }
 
 .shape-chart-bar.is-highest {
-  background: var(--color-accent);
+  /* Same look as the observation chart and map clusters: cyan line, see-through fill */
+  box-sizing: border-box;
+  border: 1px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 55%, transparent);
 }
 
 .shape-chart-row:hover .shape-chart-bar {

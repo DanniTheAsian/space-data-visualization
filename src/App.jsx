@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import SidePanel from "./components/SidePanel";
 import UfoMap from "./components/UfoMap";
-import YearSlider from "./components/YearSlider";
 
 import { LAST_YEAR } from "./lib/period";
 import { filterByState } from "./lib/stateCounts";
@@ -88,13 +87,8 @@ export default function App() {
         />
       </div>
 
-      {/* RIGHT: Year Slider, then the side panel */}
+      {/* RIGHT: side panel */}
       <div className="right">
-        <YearSlider
-          year={selectedYear}
-          onChange={handleYearChange}
-        />
-
         <SidePanel
           sightings={panelSightings}
           selectedState={selectedState}

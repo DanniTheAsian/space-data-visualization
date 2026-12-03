@@ -1,8 +1,8 @@
 
-import { COLORS, SHAPE_COLORS } from "../theme";
 import { useId, useMemo, useState } from "react";
 
 import { filterByPeriod } from "../lib/period";
+import { shapeIconUrl } from "../lib/shapeIcons";
 import "./ShapeChart.css";
 
 const TOP_COUNT = 5;
@@ -12,15 +12,15 @@ function ShapeRows({ rows, maxCount }) {
     <div className="shape-chart-rows" role="list" aria-label="Observations by shape">
       {rows.map(({ shape, count }) => (
         <div className="shape-chart-row" role="listitem" key={shape}>
+          <img className="shape-chart-icon" src={shapeIconUrl(shape)} alt="" />
           <span className="shape-chart-name">{shape}</span>
 
           <div aria-hidden="true">
             <div
-              className="shape-chart-bar"
-              style={{
-                width: `${(count / maxCount) * 100}%`,
-                backgroundColor: SHAPE_COLORS[shape] || COLORS.shapeDefault,
-              }}
+              className={
+                count === maxCount ? "shape-chart-bar is-highest" : "shape-chart-bar"
+              }
+              style={{ width: `${(count / maxCount) * 100}%` }}
             />
           </div>
 

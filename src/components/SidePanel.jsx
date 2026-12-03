@@ -4,8 +4,8 @@ import ObservationChart from "./Chart";
 import Header from "./Header";
 import HistoricalTimeline from "./HistoricalTimeline";
 import Nav from "./Nav";
-import PeriodToggle from "./PeriodToggle";
 import Overview from "./OverviewSidepanel";
+import PeriodToggle from "./PeriodToggle";
 import ShapeChart from "./ShapeChart";
 
 export default function SidePanel({
@@ -17,7 +17,7 @@ export default function SidePanel({
   onClose,
   onYearChange,
 }) {
-  const [activeTab, setActiveTab] = useState(null);
+  const [activeTab, setActiveTab] = useState("overview");
   const [period, setPeriod] = useState("all");
 
   // null means all years

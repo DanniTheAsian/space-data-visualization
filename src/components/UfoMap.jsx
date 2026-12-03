@@ -1,24 +1,24 @@
-import { COLORS, SHAPE_COLORS } from "../theme";
-import { useEffect, useMemo, useState } from "react";
 import L from "leaflet";
-import Supercluster from "supercluster";
+import "leaflet/dist/leaflet.css";
+import { useEffect, useMemo, useState } from "react";
 import {
   AttributionControl,
-  Marker,
   MapContainer,
+  Marker,
   Popup,
   TileLayer,
   useMap,
   useMapEvents,
 } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
-import SightingPopup from "./SightingPopup";
-import HeatmapLayer from "./HeatmapLayer";
-import MapControls from "./MapControls";
-import StateLayer from "./StateLayer";
+import Supercluster from "supercluster";
+import { shapeColor, shapeIconUrl, shapeSvgs } from "../lib/shapeIcons";
 import { countByState } from "../lib/stateCounts";
 import { per100k, stateSummary } from "../lib/statePopulation";
+import HeatmapLayer from "./HeatmapLayer";
+import MapControls from "./MapControls";
+import SightingPopup from "./SightingPopup";
 import "./SightingPopup.css";
+import StateLayer from "./StateLayer";
 
 // Map boundaries
 const USA_BOUNDS = [
@@ -37,33 +37,12 @@ const MAP_MAX_ZOOM = 16;
 const CLUSTER_MAX_ZOOM = 13;
 const CLUSTER_RADIUS = 50;
 
-// Colors shared by map icons and popup lists
-const DEFAULT_ICON_COLOR = COLORS.shapeDefault;
 const ICON_SIZE = 22;
 const EMPTY_SIGHTINGS = [];
-
-// Load the SVGs from src/assets (e.g. 16-fireball.svg -> fireball)
-const svgFiles = import.meta.glob("../assets/[0-9][0-9]-*.svg", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-
-const shapeSvgs = Object.fromEntries(
-  Object.entries(svgFiles).map(([path, svg]) => [
-    path.split("/").pop().replace(/^\d+-/, "").replace(/\.svg$/, ""),
-    svg,
-  ])
-);
 
 // Separate caches for individual UFO icons and cluster icons
 const shapeIconCache = new Map();
 const clusterIconCache = new Map();
-
-function shapeColor(shape) {
-  const key = String(shape || "unknown").trim().toLowerCase();
-  return SHAPE_COLORS[key] || DEFAULT_ICON_COLOR;
-}
 
 function getShapeIcon(shape) {
   const normalized = String(shape || "unknown").trim().toLowerCase();
@@ -71,15 +50,8 @@ function getShapeIcon(shape) {
 
   if (shapeIconCache.has(key)) return shapeIconCache.get(key);
 
-  // The shapes branch includes 24-unknown.svg as a fallback.
-  const sourceSvg = shapeSvgs[key] || shapeSvgs.unknown;
-  if (!sourceSvg) {
-    throw new Error("Missing UFO shape icon: src/assets/24-unknown.svg");
-  }
-
-  const svg = sourceSvg.replaceAll("#1e293b", shapeColor(key));
   const icon = L.icon({
-    iconUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+    iconUrl: shapeIconUrl(key),
     iconSize: [ICON_SIZE, ICON_SIZE],
     iconAnchor: [ICON_SIZE / 2, ICON_SIZE / 2],
     popupAnchor: [0, -ICON_SIZE / 2],

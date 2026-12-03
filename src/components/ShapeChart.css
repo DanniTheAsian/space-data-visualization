@@ -11,12 +11,18 @@
   gap: 8px;
 }
 
-/* Shape name | bar | count */
+/* Icon | shape name | bar | count */
 .shape-chart-row {
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr) 44px;
+  grid-template-columns: 18px 68px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 10px;
+}
+
+.shape-chart .shape-chart-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
 }
 
 .shape-chart-name {
@@ -28,7 +34,12 @@
 .shape-chart-bar {
   height: 14px;
   min-width: 2px;
+  background: var(--color-primary-light);
   border-radius: 0 4px 4px 0;
+}
+
+.shape-chart-bar.is-highest {
+  background: var(--color-accent);
 }
 
 .shape-chart-row:hover .shape-chart-bar {

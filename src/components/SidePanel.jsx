@@ -1,96 +1,117 @@
+import { useState } from "react";
 
 import ObservationChart from "./Chart";
+import Header from "./Header";
 import HistoricalTimeline from "./HistoricalTimeline";
+import Nav from "./Nav";
+import PeriodToggle from "./PeriodToggle";
+import Overview from "./OverviewSidepanel";
 import ShapeChart from "./ShapeChart";
-import WordCloud from "./WordCloud";
-
-const DEFAULT_VIEWS = {
-  observations: true,
-  shapes: true,
-  wordcloud: true,
-  timeline: true,
-};
 
 export default function SidePanel({
   sightings,
   year,
   sighting,
+  selectedState = null,
+  onClearState,
   onClose,
   onYearChange,
-  views = DEFAULT_VIEWS,
 }) {
-  // Show details when a UFO sighting is selected
-  if (sighting) {
-    const date = sighting.occurredAt ?? sighting.date;
-    const description = sighting.summary ?? sighting.comment;
+  const [activeTab, setActiveTab] = useState(null);
+  const [period, setPeriod] = useState("year");
 
-    return (
-      <div className="sighting-details">
-        <button type="button" onClick={onClose}>
-          ← Back to visualizations
-        </button>
+  // null means all years
+  const periodYear = period === "year" ? year : null;
 
-        <h2>
-          {sighting.city}, {sighting.state}
-        </h2>
-
-        <p>
-          {date} · {sighting.shape}
-        </p>
-
-        {sighting.image && (
-          <img
-            src={sighting.image}
-            alt="UFO sighting"
-          />
-        )}
-
-        <h3>Witness Description</h3>
-        <p>{description}</p>
-      </div>
-    );
+  // Picking a year in the panel shows the data for that year.
+  function handleYearChange(nextYear) {
+    setPeriod("year");
+    onYearChange(nextYear);
   }
 
-  const hasVisibleViews = Object.values(views).some(Boolean);
+  // Close any open sighting so the chosen tab becomes visible.
+  function handleTabChange(tab) {
+    setActiveTab(tab);
+    onClose();
+  }
 
   return (
     <div className="side-panel">
-      <h2>UFO Sightings in {year}</h2>
+      <Header year={year} setYear={handleYearChange} />
+      <Nav activeTab={activeTab} onTabChange={handleTabChange} />
+      <PeriodToggle period={period} year={year} onChange={setPeriod} />
 
-      <p>
-        Click on a UFO marker on the map to explore
-        the witness report.
-      </p>
-
-      {views.observations && (
-        <ObservationChart
-          sightings={sightings}
-          year={year}
-          onYearChange={onYearChange}
-        />
+      {selectedState && (
+        <div className="selected-state">
+          <span>
+            Showing data for <strong>{selectedState.name}</strong>
+          </span>
+          <button
+            type="button"
+            aria-label="Clear selected state"
+            title="Clear selected state"
+            onClick={onClearState}
+          >
+            ✕
+          </button>
+        </div>
       )}
 
-      {views.shapes && (
-        <ShapeChart
-          year={year}
-          sightings={sightings}
-        />
-      )}
+      <div className="side-panel-content">
+        {sighting ? (
+          <div className="sighting-details">
+            <button type="button" onClick={onClose}>
+              ← Back to visualizations
+            </button>
 
-      {views.wordcloud && (
-        <WordCloud year={year} />
-      )}
+            <h2>
+              {sighting.city}, {sighting.state}
+            </h2>
 
-      {views.timeline && (
-        <HistoricalTimeline year={year} />
-      )}
+            <p>
+              {sighting.occurredAt ?? sighting.date} · {sighting.shape}
+            </p>
 
-      {!hasVisibleViews && (
-        <p className="dashboard-empty">
-          No visualizations selected.
-          Open Dashboard Views to choose what to display.
-        </p>
-      )}
+            {sighting.image && (
+              <img
+                src={sighting.image}
+                alt="UFO sighting"
+              />
+            )}
+
+            <h3>Witness Description</h3>
+
+            <p>{sighting.summary ?? sighting.comment}</p>
+          </div>
+        ) : activeTab === "overview" ? (
+          <Overview
+            sightings={sightings}
+            stateName={selectedState?.name}
+            year={periodYear}
+            onYearChange={handleYearChange}
+          />
+        ) : (
+          <>
+            <p>
+              Click on a UFO marker on the map to explore
+              the witness report.
+            </p>
+
+            <ObservationChart
+              sightings={sightings}
+              year={periodYear}
+              onYearChange={handleYearChange}
+            />
+
+            <ShapeChart
+              year={periodYear}
+              sightings={sightings}
+            />
+
+            <HistoricalTimeline year={year} />
+          </>
+        )}
+      </div>
     </div>
   );
 }

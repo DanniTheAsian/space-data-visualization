@@ -1,0 +1,21 @@
+.total-sightings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-card);
+}
+
+.total-sightings-label {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.total-sightings-value {
+  color: var(--color-text);
+  font-size: 28px;
+  line-height: 1.1;
+}

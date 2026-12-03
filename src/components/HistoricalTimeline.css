@@ -1,7 +1,7 @@
 /* Styles only the timeline, not the existing map. */
 .historical-timeline {
   margin-top: 20px;
-  color: #e9eaf2;
+  color: var(--color-text);
   font-family: inherit;
 }
 
@@ -19,7 +19,7 @@
 }
 
 .historical-timeline__eyebrow {
-  color: #b19aff;
+  color: var(--color-primary-text);
   font-size: .75rem;
   font-weight: 700;
   letter-spacing: .04em;
@@ -28,8 +28,8 @@
 
 .historical-timeline__count {
   border-radius: 999px;
-  background: #292742;
-  color: #ded5ff;
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
   padding: 5px 9px;
   font-size: .75rem;
   white-space: nowrap;
@@ -39,7 +39,7 @@
   list-style: none;
   margin: 0 0 0 7px;
   padding: 0 0 0 17px;
-  border-left: 2px solid #53447b;
+  border-left: 2px solid var(--color-primary-border);
 }
 
 .historical-timeline__item {
@@ -53,14 +53,14 @@
   top: 12px;
   width: 10px;
   height: 10px;
-  background: #c8a6ff;
-  border: 2px solid #251b42;
+  background: var(--color-primary-text);
+  border: 2px solid var(--color-primary-soft);
   border-radius: 50%;
 }
 
 .historical-timeline__card {
-  background: #1b2030;
-  border: 1px solid #33344e;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
   border-radius: 11px;
   padding: 12px;
   display: flex;
@@ -72,12 +72,12 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  color: #b9a7ff;
+  color: var(--color-primary-text);
   font-size: .76rem;
 }
 
 .historical-timeline__meta time {
-  color: #b9bfcd;
+  color: var(--color-text-soft);
   text-align: right;
 }
 
@@ -86,27 +86,27 @@
 }
 
 .historical-timeline__card p {
-  color: #c1c6d2;
+  color: var(--color-text-soft);
   font-size: .85rem;
   line-height: 1.5;
   margin: 0;
 }
 
 .historical-timeline__location {
-  color: #bcc0d0;
+  color: var(--color-text-soft);
 }
 
 .historical-timeline__card a {
-  color: #8cdcf5;
+  color: var(--color-accent-soft);
   font-size: .8rem;
   text-decoration: underline;
   align-self: flex-start;
 }
 
 .historical-timeline__empty {
-  background: #1b2030;
-  color: #c1c6d2;
-  border: 1px dashed #4f526b;
+  background: var(--color-card);
+  color: var(--color-text-soft);
+  border: 1px dashed var(--color-border-strong);
   padding: 14px;
   border-radius: 10px;
   line-height: 1.5;
@@ -115,7 +115,7 @@
 .historical-timeline__footnote {
   font-size: .73rem;
   line-height: 1.5;
-  color: #aab0c1;
+  color: var(--color-text-muted);
   margin-top: 8px;
 }
 
@@ -127,8 +127,8 @@
   gap: 5px;
   padding: 5px;
   margin-bottom: 18px;
-  border: 1px solid #3d3a53;
-  background: #222439;
+  border: 1px solid var(--color-border);
+  background: var(--color-raised);
   border-radius: 12px;
 }
 
@@ -137,7 +137,7 @@
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
-  color: #d0cfe0;
+  color: var(--color-text-soft);
   font: inherit;
   font-size: .78rem;
   padding: 9px 7px;
@@ -146,17 +146,17 @@
 }
 
 .historical-timeline__view:hover {
-  background: #39344f;
+  background: var(--color-hover);
 }
 
 .historical-timeline__view.is-active {
-  color: #ffffff;
-  background: #6748aa;
-  border-color: #a78ce6;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary-light);
   font-weight: 700;
 }
 
 .historical-timeline__view:focus-visible {
-  outline: 2px solid #a6e9fa;
+  outline: 2px solid var(--color-accent-soft);
   outline-offset: 2px;
 }

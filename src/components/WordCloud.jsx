@@ -1,4 +1,5 @@
 
+import { COLORS } from "../theme";
 import cloud from "d3-cloud";
 import { useEffect, useMemo, useState } from "react";
 
@@ -7,11 +8,11 @@ const HEIGHT = 350;
 const TOP_N = 30;
 
 const colors = [
-  "#00e5ff",
-  "#39ff14",
-  "#ff4fd8",
-  "#fff27a",
-  "#ff7a1a",
+  COLORS.accent,
+  COLORS.shapeTriangle,
+  COLORS.shapeCircle,
+  COLORS.warm,
+  COLORS.highlight,
 ];
 
 const stopWords = new Set([
@@ -231,9 +232,9 @@ const generator = cloud()
           onClick={() => setMode("words")}
           style={{
             background:
-              mode === "words" ? "#00e5ff" : "transparent",
-            color: mode === "words" ? "#000" : "#fff",
-            border: "1px solid #00e5ff",
+              mode === "words" ? COLORS.accent : "transparent",
+            color: mode === "words" ? COLORS.onAccent : COLORS.onPrimary,
+            border: `1px solid ${COLORS.accent}`,
             borderRadius: "6px",
             padding: "8px 12px",
             cursor: "pointer",
@@ -246,9 +247,9 @@ const generator = cloud()
           onClick={() => setMode("phrases")}
           style={{
             background:
-              mode === "phrases" ? "#00e5ff" : "transparent",
-            color: mode === "phrases" ? "#000" : "#fff",
-            border: "1px solid #00e5ff",
+              mode === "phrases" ? COLORS.accent : "transparent",
+            color: mode === "phrases" ? COLORS.onAccent : COLORS.onPrimary,
+            border: `1px solid ${COLORS.accent}`,
             borderRadius: "6px",
             padding: "8px 12px",
             cursor: "pointer",
@@ -261,7 +262,7 @@ const generator = cloud()
       {loading && <p>Loading NUFORC data...</p>}
 
       {error && (
-        <p style={{ color: "#ff4fd8" }}>
+        <p style={{ color: COLORS.error }}>
           Error: {error}
         </p>
       )}

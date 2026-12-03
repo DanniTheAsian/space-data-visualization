@@ -1,6 +1,7 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import { useMap } from "react-leaflet";
+import { COLORS } from "../theme";
 import { STATES, countByState } from "../lib/stateCounts";
 import { per100k, rateColor, stateSummary } from "../lib/statePopulation";
 
@@ -10,9 +11,33 @@ const STATE_PANE = "states";
 
 const BORDER = { color: "#ffffff", weight: 1, opacity: 0.35 };
 const HOVER_BORDER = { weight: 2, opacity: 1 };
+const SELECTED_BORDER = { color: COLORS.accent, weight: 3, opacity: 1 };
 
-// States coloured by sightings per 100,000 residents; hover shows the numbers
-export default function StateLayer({ sightings, year, onHover }) {
+// Bounds of a state. Alaska's islands cross the 180° meridian, so points with a
+// positive longitude are skipped; otherwise its bounds would span the whole world.
+function stateBounds(id) {
+  const state = STATES.features.find((f) => f.id === id);
+  if (!state) return null;
+
+  const points = state.geometry.coordinates
+    .flat(state.geometry.type === "Polygon" ? 1 : 2)
+    .filter(([lng]) => lng < 0)
+    .map(([lng, lat]) => [lat, lng]);
+
+  return points.length ? L.latLngBounds(points) : null;
+}
+
+// Clickable states with borders. With showRates they are also coloured by sightings per
+// 100,000 residents and hover shows the numbers.
+export default function StateLayer({
+  sightings,
+  year,
+  onHover,
+  showRates = true,
+  selectedId = null,
+  defaultBounds,
+  onSelect,
+}) {
   const map = useMap();
   const counts = useMemo(() => countByState(sightings), [sightings]);
 
@@ -21,15 +46,20 @@ export default function StateLayer({ sightings, year, onHover }) {
       map.createPane(STATE_PANE).style.zIndex = 450;
     }
 
+    function border(id) {
+      return id === selectedId ? SELECTED_BORDER : BORDER;
+    }
+
     const layer = L.geoJSON(STATES, {
       pane: STATE_PANE,
       style: (f) => {
         const rate = per100k(counts.get(f.id) ?? 0, f.id, year);
         return {
-          ...BORDER,
+          ...border(f.id),
           pane: STATE_PANE,
           fillColor: rate ? rateColor(rate.rate) : "#000000",
-          fillOpacity: rate ? 0.5 : 0,
+          fill: true,
+          fillOpacity: showRates && rate ? 0.5 : 0,
         };
       },
       onEachFeature: (f, l) => {
@@ -41,7 +71,7 @@ export default function StateLayer({ sightings, year, onHover }) {
           year
         );
 
-        l.bindTooltip(
+        if (showRates) l.bindTooltip(
           [
             `<strong>${summary.name}</strong>`,
             summary.sightings,
@@ -55,13 +85,14 @@ export default function StateLayer({ sightings, year, onHover }) {
 
         l.on({
           mouseover: () => {
-            l.setStyle(HOVER_BORDER);
+            if (f.id !== selectedId) l.setStyle(HOVER_BORDER);
             onHover?.({ id: f.id, name: f.properties.name });
           },
           mouseout: () => {
-            l.setStyle(BORDER);
+            l.setStyle(border(f.id));
             onHover?.(null);
           },
+          click: () => onSelect?.({ id: f.id, name: f.properties.name }),
         });
       },
     }).addTo(map);
@@ -69,7 +100,17 @@ export default function StateLayer({ sightings, year, onHover }) {
     return () => {
       layer.remove();
     };
-  }, [map, counts, year, onHover]);
+  }, [map, counts, year, onHover, showRates, selectedId, onSelect]);
+
+  // Zoom to the selected state, and back out when the selection is cleared.
+  const zoomedId = useRef(null);
+  useEffect(() => {
+    if (zoomedId.current === selectedId) return;
+    zoomedId.current = selectedId;
+
+    const bounds = selectedId ? stateBounds(selectedId) : defaultBounds;
+    if (bounds) map.flyToBounds(bounds, { padding: [40, 40], duration: 0.8 });
+  }, [map, selectedId, defaultBounds]);
 
   return null;
 }

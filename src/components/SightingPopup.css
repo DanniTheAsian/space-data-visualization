@@ -12,9 +12,9 @@
 }
 
 .sighting-modal {
-  background: #101722;
-  color: #f3f4f6;
-  border: 1px solid #293747;
+  background: var(--color-panel);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   width: 100%;
   max-width: 520px;
@@ -32,7 +32,7 @@
 }
 
 .modal-label {
-  color: #00e5ff;
+  color: var(--color-accent);
   font-size: 11px;
   letter-spacing: 2px;
 }
@@ -45,7 +45,7 @@
 .modal-close {
   background: transparent;
   border: none;
-  color: #aaa;
+  color: var(--color-text-muted);
   cursor: pointer;
   font-size: 20px;
 }
@@ -55,7 +55,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 20px;
   padding-bottom: 24px;
-  border-bottom: 1px solid #293747;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .modal-details div {
@@ -67,7 +67,7 @@
 
 .modal-details span {
   font-size: 12px;
-  color: #8b9aaa;
+  color: var(--color-text-muted);
 }
 
 .modal-details strong {
@@ -81,26 +81,26 @@
 
 .modal-section h3 {
   font-size: 14px;
-  color: #00e5ff;
+  color: var(--color-accent);
   margin-bottom: 10px;
 }
 
 .modal-section p {
-  color: #cbd5e1;
+  color: var(--color-text-soft);
   line-height: 1.7;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 
 .media-label {
-  color: #fff27a;
+  color: var(--color-warm);
   font-size: 12px;
   margin-top: 18px;
 }
 
 .modal-link {
   display: inline-block;
-  color: #00e5ff;
+  color: var(--color-accent);
   text-decoration: none;
   margin-top: 24px;
   font-size: 13px;
@@ -112,7 +112,7 @@
 
 /* ---------- Supercluster clusters ---------- */
 .ufo-cluster {
-  background: rgba(0, 229, 255, 0.18);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
   border-radius: 50%;
 }
 
@@ -121,15 +121,15 @@
   height: calc(100% - 8px);
   margin: 4px;
   border-radius: 50%;
-  background: rgba(0, 229, 255, 0.55);
-  box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+  background: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-accent) 60%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .ufo-cluster span {
-  color: #0b0f1a;
+  color: var(--color-bg);
   font: 600 12px/1 system-ui, sans-serif;
 }
 

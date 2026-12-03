@@ -53,6 +53,20 @@ function findState(lng, lat) {
   return null;
 }
 
+// Only the sightings inside one state (FIPS id)
+export function filterByState(sightings, stateId) {
+  const shape = STATE_SHAPES.find((s) => s.id === stateId);
+  if (!shape) return [];
+
+  const [minX, minY, maxX, maxY] = shape.bbox;
+  return sightings.filter((s) => {
+    const lat = Number(s.lat);
+    const lng = Number(s.lng);
+    if (!(lng >= minX && lng <= maxX && lat >= minY && lat <= maxY)) return false;
+    return shape.polygons.some((p) => inPolygon(lng, lat, p));
+  });
+}
+
 // One count per sightings array (i.e. per year), so it is only computed once
 const countCache = new WeakMap();
 

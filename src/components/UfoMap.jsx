@@ -1,7 +1,9 @@
+import { COLORS, SHAPE_COLORS } from "../theme";
 import { useEffect, useMemo, useState } from "react";
 import L from "leaflet";
 import Supercluster from "supercluster";
 import {
+  AttributionControl,
   Marker,
   MapContainer,
   Popup,
@@ -36,15 +38,7 @@ const CLUSTER_MAX_ZOOM = 13;
 const CLUSTER_RADIUS = 50;
 
 // Colors shared by map icons and popup lists
-const SHAPE_COLORS = {
-  fireball: "#ff7a1a",
-  light: "#fff27a",
-  triangle: "#39ff14",
-  disk: "#00e5ff",
-  circle: "#ff4fd8",
-};
-
-const DEFAULT_ICON_COLOR = "#e2e8f0";
+const DEFAULT_ICON_COLOR = COLORS.shapeDefault;
 const ICON_SIZE = 22;
 const EMPTY_SIGHTINGS = [];
 
@@ -314,7 +308,10 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
 
 export default function UfoMap({
   sightings = [],
+  year,
   onSelect,
+  selectedState = null,
+  onStateSelect,
   shapeFilter = "all",
   showSightings = true,
   onShapeCountsChange,
@@ -414,8 +411,12 @@ export default function UfoMap({
       minZoom={3}
       maxZoom={MAP_MAX_ZOOM}
       preferCanvas={true}
+      attributionControl={false}
       className="ufo-map"
     >
+      {/* Map data credits, without the Leaflet prefix and flag */}
+      <AttributionControl prefix={false} />
+
       <TileLayer
         attribution={
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
@@ -423,9 +424,16 @@ export default function UfoMap({
         url={`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
       />
 
-      {showStates && (
-        <StateLayer sightings={sightings} year={year} onHover={setHoveredState} />
-      )}
+      {/* Always mounted: borders and selection work even when the colours are off */}
+      <StateLayer
+        sightings={sightings}
+        year={year}
+        onHover={setHoveredState}
+        showRates={showStates}
+        selectedId={selectedState?.id ?? null}
+        defaultBounds={USA_BOUNDS}
+        onSelect={onStateSelect}
+      />
 
       {/* The heatmap replaces the markers so the density is readable */}
       {showHeatmap ? (

@@ -1,8 +1,10 @@
 
 import { useState, useEffect, useRef } from "react";
 
+import { LAST_YEAR } from "../lib/period";
+
 const MIN_YEAR = 1900;
-const MAX_YEAR = 2025;
+const MAX_YEAR = LAST_YEAR;
 const BASE_INTERVAL = 800;
 
 const SPEEDS = [

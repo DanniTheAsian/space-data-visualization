@@ -1,0 +1,50 @@
+.nav {
+    padding: 0;
+    margin: 0;
+    width: 100%;
+}
+
+ul {
+    display: flex;
+    flex-direction: row;
+    gap:10px;
+    list-style-type: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+    
+}
+
+
+li {
+    text-decoration: None;
+    background: var(--color-nav);
+    padding: 10px;
+    width: 100%;
+    text-align: center;
+}
+
+a {
+    color: var(--color-nav-text);
+    text-decoration: none;   
+}
+
+/* The button fills the whole tab, so the entire green area is clickable */
+.nav-list li {
+    padding: 0;
+}
+
+.nav button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: var(--color-nav-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.nav button[aria-current="true"] {
+    background: var(--color-nav-active);
+    font-weight: bold;
+}

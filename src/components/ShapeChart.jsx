@@ -1,37 +1,16 @@
 
+import { COLORS, SHAPE_COLORS } from "../theme";
 import { useMemo } from "react";
-import {
-    Bar,
-    BarChart,
-    CartesianGrid,
-    Cell,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis,
-} from "recharts";
 
-const SHAPE_COLORS = {
-  fireball: "#ff7a1a",
-  light: "#fff27a",
-  triangle: "#39ff14",
-  disk: "#00e5ff",
-  circle: "#ff4fd8",
-};
+import { filterByPeriod } from "../lib/period";
+import "./ShapeChart.css";
 
 export default function ShapeChart({ sightings = [], year }) {
 
   const chartData = useMemo(() => {
     const counts = {};
 
-    sightings
-      .filter((sighting) => {
-        const sightingYear = Number(
-          sighting.year ?? new Date(sighting.date).getFullYear()
-        );
-
-        return year == null || sightingYear === Number(year);
-      })
+    filterByPeriod(sightings, year)
       .forEach((sighting) => {
         const shape = sighting.shape?.trim().toLowerCase();
 
@@ -49,57 +28,32 @@ export default function ShapeChart({ sightings = [], year }) {
 
   }, [sightings, year]);
 
+  // Sorted descending, so the first row has the longest bar.
+  const maxCount = chartData[0]?.count ?? 0;
+
+  if (chartData.length === 0) {
+    return <p>No sightings with a known shape{year == null ? "" : ` in ${year}`}.</p>;
+  }
+
   return (
-    <div style={{ width: "100%", height: 350 }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart
-          data={chartData}
-          margin={{ top: 10, right: 10, left: 0, bottom: 40 }}
-        >
-          <CartesianGrid
-            strokeDasharray="3 3"
-            stroke="#333"
-            vertical={false}
-          />
+    <div className="shape-chart" role="list" aria-label="Observations by shape">
+      {chartData.map(({ shape, count }) => (
+        <div className="shape-chart-row" role="listitem" key={shape}>
+          <span className="shape-chart-name">{shape}</span>
 
-          <XAxis
-            dataKey="shape"
-            stroke="#aaa"
-            angle={-45}
-            textAnchor="end"
-            interval={0}
-            tick={{ fontSize: 11 }}
-          />
+          <div aria-hidden="true">
+            <div
+              className="shape-chart-bar"
+              style={{
+                width: `${(count / maxCount) * 100}%`,
+                backgroundColor: SHAPE_COLORS[shape] || COLORS.shapeDefault,
+              }}
+            />
+          </div>
 
-          <YAxis
-            stroke="#aaa"
-            tick={{ fontSize: 11 }}
-            allowDecimals={false}
-          />
-
-          <Tooltip
-            contentStyle={{
-              backgroundColor: "#151923",
-              border: "1px solid #333",
-              borderRadius: 8,
-              color: "#fff",
-            }}
-          />
-
-          <Bar
-            dataKey="count"
-            name="Observations"
-            radius={[4, 4, 0, 0]}
-          >
-            {chartData.map((entry) => (
-              <Cell
-                key={entry.shape}
-                fill={SHAPE_COLORS[entry.shape] || "#cccccc"}
-              />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
+          <span className="shape-chart-count">{count}</span>
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import UfoMap from "./components/UfoMap";
 import YearSlider from "./components/YearSlider";
 import SidePanel from "./components/SidePanel";
-import DashboardControls, {
-  DEFAULT_DASHBOARD_CONTROLS,
-} from "./components/DashboardControls";
+
+import { LAST_YEAR } from "./lib/period";
+import { filterByState } from "./lib/stateCounts";
 
 import "./App.css";
 
@@ -14,12 +14,10 @@ const EMPTY = [];
 export default function App() {
   const [selectedYear, setSelectedYear] = useState(1995);
   const [selectedSighting, setSelectedSighting] = useState(null);
+  // State selected on the map: { id, name } or null
+  const [selectedState, setSelectedState] = useState(null);
   const [sightings, setSightings] = useState(null);
   const [error, setError] = useState(null);
-  const [shapeCounts, setShapeCounts] = useState({});
-
-  // Shared state for filters, map layers and dashboard views.
-  const [controls, setControls] = useState(DEFAULT_DASHBOARD_CONTROLS);
 
   useEffect(() => {
     fetch("/processed_data/uap_clean.json")
@@ -46,17 +44,33 @@ export default function App() {
     return byYear;
   }, [sightings]);
 
+  // The side panel only shows data from the selected state.
+  const panelSightings = useMemo(
+    () =>
+      selectedState
+        ? filterByState(sightings ?? EMPTY, selectedState.id)
+        : sightings,
+    [sightings, selectedState]
+  );
+
+  // Clicking the selected state again clears the selection.
+  const handleStateSelect = useCallback((state) => {
+    setSelectedState((current) => (current?.id === state.id ? null : state));
+    setSelectedSighting(null);
+  }, []);
+
   function handleYearChange(nextYear) {
-    setSelectedYear(Number(nextYear));
+    // Cap the year, so typing a later one cannot select it.
+    setSelectedYear(Math.min(Number(nextYear), LAST_YEAR));
     setSelectedSighting(null);
   }
 
   if (error) {
-    return <p style={{ color: "white", padding: 24 }}>Error: {error}</p>;
+    return <p style={{ color: "var(--color-text)", padding: 24 }}>Error: {error}</p>;
   }
 
   if (!sightings) {
-    return <p style={{ color: "white", padding: 24 }}>Loading data…</p>;
+    return <p style={{ color: "var(--color-text)", padding: 24 }}>Loading data…</p>;
   }
 
   const sightingsThisYear = sightingsByYear.get(selectedYear) ?? EMPTY;
@@ -67,36 +81,28 @@ export default function App() {
       <div className="left">
         <UfoMap
           sightings={sightingsThisYear}
-          showSightings={controls.layers.sightings}
-          shapeFilter={controls.filters.shape}
-          onShapeCountsChange={setShapeCounts}
+          year={selectedYear}
+          selectedState={selectedState}
+          onStateSelect={handleStateSelect}
           onSelect={setSelectedSighting}
         />
       </div>
 
-      {/* RIGHT: Year Slider, controls, then selected visualizations */}
+      {/* RIGHT: Year Slider, then the side panel */}
       <div className="right">
         <YearSlider
           year={selectedYear}
           onChange={handleYearChange}
         />
 
-        <div className="dashboard-controls-area">
-          <DashboardControls
-            controls={controls}
-            onChange={setControls}
-            shapeCounts={shapeCounts}
-            year={selectedYear}
-          />
-        </div>
-
         <SidePanel
-          sightings={sightings}
+          sightings={panelSightings}
+          selectedState={selectedState}
+          onClearState={() => setSelectedState(null)}
           year={selectedYear}
           sighting={selectedSighting}
           onClose={() => setSelectedSighting(null)}
           onYearChange={handleYearChange}
-          views={controls.views}
         />
       </div>
     </div>

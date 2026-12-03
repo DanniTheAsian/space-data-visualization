@@ -1,0 +1,38 @@
+.shape-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+/* Shape name | bar | count */
+.shape-chart-row {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+}
+
+.shape-chart-name {
+  text-align: left;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+.shape-chart-bar {
+  height: 14px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+}
+
+.shape-chart-row:hover .shape-chart-bar {
+  filter: brightness(1.2);
+}
+
+.shape-chart-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

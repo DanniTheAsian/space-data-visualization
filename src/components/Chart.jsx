@@ -1,4 +1,6 @@
 
+import { LAST_YEAR } from "../lib/period";
+import { COLORS } from "../theme";
 import { useMemo } from "react";
 import {
   Area,
@@ -7,11 +9,9 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  ReferenceLine,
 } from "recharts";
 
 const FIRST_YEAR = 1950;
-const LAST_YEAR = 2024;
 
 // Count UFO sightings for each year
 function countByYear(sightings) {
@@ -39,6 +39,25 @@ function countByYear(sightings) {
   return data;
 }
 
+const MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+// Count UFO sightings for each month of one year (dates are YYYY-MM-DD)
+function countByMonth(sightings, year) {
+  const data = MONTHS.map((month) => ({ month, count: 0 }));
+
+  for (const sighting of sightings) {
+    if (Number(sighting.year) !== Number(year)) continue;
+
+    const month = Number(String(sighting.date).slice(5, 7));
+    if (month >= 1 && month <= 12) data[month - 1].count++;
+  }
+
+  return data;
+}
+
 // UFO icon at the end of the graph
 function UfoDot({ cx, cy, index, lastIndex }) {
   if (index !== lastIndex) {
@@ -58,20 +77,23 @@ function UfoDot({ cx, cy, index, lastIndex }) {
   );
 }
 
+// Shows months when a year is given, otherwise all years.
 export default function ObservationChart({
   year,
   onYearChange,
   sightings = [],
 }) {
-  // Recalculate only when the sightings data changes
+  const showMonths = year != null;
+
+  // Recalculate only when the sightings data or year changes
   const data = useMemo(
-    () => countByYear(sightings),
-    [sightings]
+    () => (showMonths ? countByMonth(sightings, year) : countByYear(sightings)),
+    [sightings, year, showMonths]
   );
 
-  // Change the selected year when the graph is clicked
+  // Select a year when the yearly graph is clicked
   function handleClick(state) {
-    if (!onYearChange || state?.activeLabel == null) {
+    if (showMonths || !onYearChange || state?.activeLabel == null) {
       return;
     }
 
@@ -108,26 +130,29 @@ export default function ObservationChart({
           }}
         >
           <XAxis
-            dataKey="year"
-            interval={9}
+            dataKey={showMonths ? "month" : "year"}
+            interval={showMonths ? 0 : 9}
             tick={{ fontSize: 11 }}
           />
 
           <YAxis
-            width={36}
+            width={44}
+            allowDecimals={false}
             tick={{ fontSize: 11 }}
           />
 
           <Tooltip
-            labelFormatter={(value) => `År ${value}`}
+            labelFormatter={(value) =>
+              showMonths ? `${value} ${year}` : `År ${value}`
+            }
           />
 
           <Area
             type="monotone"
             dataKey="count"
             name="Observationer"
-            stroke="#00e5ff"
-            fill="#00e5ff"
+            stroke={COLORS.accent}
+            fill={COLORS.accent}
             fillOpacity={0.2}
             dot={
               <UfoDot
@@ -136,16 +161,6 @@ export default function ObservationChart({
             }
             activeDot={{ r: 5 }}
           />
-
-          {/* Highlight the selected year */}
-          {year >= FIRST_YEAR && year <= LAST_YEAR && (
-            <ReferenceLine
-              x={Number(year)}
-              stroke="#c8a6ff"
-              strokeWidth={2}
-              strokeDasharray="4 3"
-            />
-          )}
         </AreaChart>
       </ResponsiveContainer>
     </div>

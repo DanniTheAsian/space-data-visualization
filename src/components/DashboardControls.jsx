@@ -1,3 +1,4 @@
+import { COLORS, SHAPE_COLORS } from "../theme";
 import { useRef } from "react";
 import "./DashboardControls.css";
 
@@ -47,14 +48,7 @@ const SHAPE_OPTIONS = [
 // Reuse the same SVG assets and colors used by UfoMap.
 // A native <select> cannot reliably render an image within an <option>,
 // so the UFO shape filter uses a keyboard-accessible <details> picker.
-const SHAPE_COLORS = {
-  fireball: "#ff7a1a",
-  light: "#fff27a",
-  triangle: "#39ff14",
-  disk: "#00e5ff",
-  circle: "#ff4fd8",
-};
-const DEFAULT_ICON_COLOR = "#e2e8f0";
+const DEFAULT_ICON_COLOR = COLORS.shapeDefault;
 const rawShapeSvgs = import.meta.glob("../assets/[0-9][0-9]-*.svg", {
   query: "?raw",
   import: "default",

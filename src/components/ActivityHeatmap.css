@@ -1,0 +1,57 @@
+.activity-heatmap {
+  color: var(--color-text-soft);
+  font-size: 12px;
+}
+
+.activity-heatmap-info {
+  min-height: 1.4em;
+  margin: 0 0 8px;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+/* Weekday | 24 hours */
+.activity-heatmap-grid {
+  display: grid;
+  grid-template-columns: 32px repeat(24, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.activity-heatmap-day {
+  align-self: center;
+}
+
+.activity-heatmap-cell {
+  height: 22px;
+  border-radius: 2px;
+}
+
+.activity-heatmap-cell:hover {
+  outline: 2px solid var(--color-text);
+}
+
+.activity-heatmap-hour {
+  grid-row: 8;
+  margin-top: 4px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.activity-heatmap-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.activity-heatmap-scale {
+  width: 100px;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--color-card),
+    var(--color-accent)
+  );
+}

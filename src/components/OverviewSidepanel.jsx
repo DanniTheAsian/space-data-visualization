@@ -1,3 +1,4 @@
+import ActivityHeatmap from "./ActivityHeatmap";
 import ObservationChart from "./Chart";
 import ShapeChart from "./ShapeChart";
 import TotalSightings from "./TotalSightings";
@@ -24,6 +25,12 @@ export default function Overview({ sightings, stateName, year, onYearChange }) {
         </p>
 
         <ShapeChart year={year} sightings={sightings} />
+      </div>
+
+      <div>
+        <h2>Activity Over Time</h2>
+
+        <ActivityHeatmap year={year} sightings={sightings} />
       </div>
     </>
   );

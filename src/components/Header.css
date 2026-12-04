@@ -20,11 +20,12 @@ header {
     justify-content: center;
     align-items: center;
     gap: 20px;
+    padding: 0 25px;
 }
 
 .header-brand img {
-    display: flex;
-    flex-wrap: wrap;
+    height: 80px;
+    width: auto;
 }
 .header-brand h1 {
     font-size: 1.2rem;

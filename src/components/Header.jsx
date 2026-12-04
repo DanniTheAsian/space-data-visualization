@@ -1,15 +1,16 @@
+import ufoLogo from "../assets/ufo-logo.svg";
 import "./Header.css";
 export default function Header({ year, setYear }) {
   return (
     <header className="header">
       <div className="header-brand">
         <div className="header-brand1">
-        <img src="" alt="UFO logo" />
+        <img src={ufoLogo} alt="UFO logo" />
         <h1>UFO Explorer</h1>
       </div>
       <input
         type="number"
-        min={1995}
+        min={1950}
         max={2026}
         value={year}
         onChange={(e) => setYear(Number(e.target.value))}

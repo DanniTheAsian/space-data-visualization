@@ -12,10 +12,7 @@ import {
 } from "react-leaflet";
 import Supercluster from "supercluster";
 import { shapeColor, shapeIconUrl, shapeSvgs } from "../lib/shapeIcons";
-import { countByState } from "../lib/stateCounts";
-import { per100k, stateSummary } from "../lib/statePopulation";
 import HeatmapLayer from "./HeatmapLayer";
-import MapControls from "./MapControls";
 import SightingPopup from "./SightingPopup";
 import "./SightingPopup.css";
 import StateLayer from "./StateLayer";
@@ -289,22 +286,9 @@ export default function UfoMap({
   onShapeCountsChange,
 }) {
   const [nuforcById, setNuforcById] = useState(() => new Map());
-  const [showHeatmap, setShowHeatmap] = useState(false);
-  const [showStates, setShowStates] = useState(false);
-  // State under the mouse: { id, name } or null
-  const [hoveredState, setHoveredState] = useState(null);
-
-  // Numbers for the hovered state in the selected year (also updates during Play)
-  let hovered = null;
-  if (hoveredState) {
-    const count = countByState(sightings).get(hoveredState.id) ?? 0;
-    hovered = stateSummary(
-      hoveredState.name,
-      count,
-      per100k(count, hoveredState.id, year),
-      year
-    );
-  }
+  // No layer controls on the map: markers are shown and state colours are off
+  const showHeatmap = false;
+  const showStates = false;
 
   // Fetch optional report details from the public folder; do not import it
   useEffect(() => {
@@ -400,7 +384,6 @@ export default function UfoMap({
       <StateLayer
         sightings={sightings}
         year={year}
-        onHover={setHoveredState}
         showRates={showStates}
         selectedId={selectedState?.id ?? null}
         defaultBounds={USA_BOUNDS}
@@ -419,17 +402,6 @@ export default function UfoMap({
       )}
     </MapContainer>
 
-    {/* Outside MapContainer so clicks on the controls do not reach the map */}
-    <MapControls
-      showHeatmap={showHeatmap}
-      onToggleHeatmap={() => setShowHeatmap((on) => !on)}
-      showStates={showStates}
-      onToggleStates={() => {
-        setShowStates((on) => !on);
-        setHoveredState(null);
-      }}
-      hovered={hovered}
-    />
     </div>
   );
 }

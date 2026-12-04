@@ -12,7 +12,6 @@ const EMPTY = [];
 
 export default function App() {
   const [selectedYear, setSelectedYear] = useState(1995);
-  const [selectedSighting, setSelectedSighting] = useState(null);
   // State selected on the map: { id, name } or null
   const [selectedState, setSelectedState] = useState(null);
   const [sightings, setSightings] = useState(null);
@@ -55,13 +54,11 @@ export default function App() {
   // Clicking the selected state again clears the selection.
   const handleStateSelect = useCallback((state) => {
     setSelectedState((current) => (current?.id === state.id ? null : state));
-    setSelectedSighting(null);
   }, []);
 
   function handleYearChange(nextYear) {
     // Cap the year, so typing a later one cannot select it.
     setSelectedYear(Math.min(Number(nextYear), LAST_YEAR));
-    setSelectedSighting(null);
   }
 
   if (error) {
@@ -83,7 +80,6 @@ export default function App() {
           year={selectedYear}
           selectedState={selectedState}
           onStateSelect={handleStateSelect}
-          onSelect={setSelectedSighting}
         />
       </div>
 
@@ -94,8 +90,6 @@ export default function App() {
           selectedState={selectedState}
           onClearState={() => setSelectedState(null)}
           year={selectedYear}
-          sighting={selectedSighting}
-          onClose={() => setSelectedSighting(null)}
           onYearChange={handleYearChange}
         />
       </div>

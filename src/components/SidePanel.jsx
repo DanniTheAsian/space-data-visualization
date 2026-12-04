@@ -11,10 +11,8 @@ import ShapeChart from "./ShapeChart";
 export default function SidePanel({
   sightings,
   year,
-  sighting,
   selectedState = null,
   onClearState,
-  onClose,
   onYearChange,
 }) {
   const [activeTab, setActiveTab] = useState("overview");
@@ -29,16 +27,10 @@ export default function SidePanel({
     onYearChange(nextYear);
   }
 
-  // Close any open sighting so the chosen tab becomes visible.
-  function handleTabChange(tab) {
-    setActiveTab(tab);
-    onClose();
-  }
-
   return (
     <div className="side-panel">
       <Header year={year} setYear={handleYearChange} />
-      <Nav activeTab={activeTab} onTabChange={handleTabChange} />
+      <Nav activeTab={activeTab} onTabChange={setActiveTab} />
       <PeriodToggle period={period} year={year} onChange={setPeriod} />
 
       {selectedState && (
@@ -58,32 +50,7 @@ export default function SidePanel({
       )}
 
       <div className="side-panel-content">
-        {sighting ? (
-          <div className="sighting-details">
-            <button type="button" onClick={onClose}>
-              ← Back to visualizations
-            </button>
-
-            <h2>
-              {sighting.city}, {sighting.state}
-            </h2>
-
-            <p>
-              {sighting.occurredAt ?? sighting.date} · {sighting.shape}
-            </p>
-
-            {sighting.image && (
-              <img
-                src={sighting.image}
-                alt="UFO sighting"
-              />
-            )}
-
-            <h3>Witness Description</h3>
-
-            <p>{sighting.summary ?? sighting.comment}</p>
-          </div>
-        ) : activeTab === "overview" ? (
+        {activeTab === "overview" ? (
           <Overview
             sightings={sightings}
             stateName={selectedState?.name}

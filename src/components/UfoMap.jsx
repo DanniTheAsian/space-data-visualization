@@ -281,6 +281,7 @@ export default function UfoMap({
   onSelect,
   selectedState = null,
   onStateSelect,
+  onStateClear,
   shapeFilter = "all",
   showSightings = true,
   onShapeCountsChange,
@@ -388,6 +389,7 @@ export default function UfoMap({
         selectedId={selectedState?.id ?? null}
         defaultBounds={USA_BOUNDS}
         onSelect={onStateSelect}
+        onDeselect={onStateClear}
       />
 
       {/* The heatmap replaces the markers so the density is readable */}

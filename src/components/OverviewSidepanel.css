@@ -3,5 +3,5 @@ h2 {
 }
 
 p {
-    color: (--primary);
+    color: var(--color-primary-light);
 }

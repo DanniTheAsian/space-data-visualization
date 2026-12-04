@@ -56,6 +56,9 @@ export default function App() {
     setSelectedState((current) => (current?.id === state.id ? null : state));
   }, []);
 
+  // Clicking outside a state on the map, or the button in the side panel.
+  const clearState = useCallback(() => setSelectedState(null), []);
+
   function handleYearChange(nextYear) {
     // Cap the year, so typing a later one cannot select it.
     setSelectedYear(Math.min(Number(nextYear), LAST_YEAR));
@@ -80,6 +83,7 @@ export default function App() {
           year={selectedYear}
           selectedState={selectedState}
           onStateSelect={handleStateSelect}
+          onStateClear={clearState}
         />
       </div>
 
@@ -88,7 +92,7 @@ export default function App() {
         <SidePanel
           sightings={panelSightings}
           selectedState={selectedState}
-          onClearState={() => setSelectedState(null)}
+          onClearState={clearState}
           year={selectedYear}
           onYearChange={handleYearChange}
         />

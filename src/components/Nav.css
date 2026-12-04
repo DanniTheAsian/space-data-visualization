@@ -18,15 +18,18 @@
 
 .nav li {
     text-decoration: None;
-    background: var(--color-nav);
+    background: none;
     padding: 10px;
     width: 100%;
     text-align: center;
+    font-size: 11px; 
+    border: 2px solid var(--color-border);
+    border-radius: 10px;  
 }
 
 .nav a {
     color: var(--color-nav-text);
-    text-decoration: none;   
+    text-decoration: none;
 }
 
 /* The button fills the whole tab, so the entire green area is clickable */
@@ -42,9 +45,15 @@
     color: var(--color-nav-text);
     font: inherit;
     cursor: pointer;
+    transition: 0.2s;
+    border-radius: 8px;
+}
+
+.nav button:hover {
+    background: var(--color-primary-soft);
 }
 
 .nav button[aria-current="true"] {
-    background: var(--color-nav-active);
+    background: var(--color-primary);
     font-weight: bold;
 }

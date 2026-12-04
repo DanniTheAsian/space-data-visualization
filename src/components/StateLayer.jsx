@@ -37,6 +37,7 @@ export default function StateLayer({
   selectedId = null,
   defaultBounds,
   onSelect,
+  onDeselect,
 }) {
   const map = useMap();
   const counts = useMemo(() => countByState(sightings), [sightings]);
@@ -92,15 +93,26 @@ export default function StateLayer({
             l.setStyle(border(f.id));
             onHover?.(null);
           },
-          click: () => onSelect?.({ id: f.id, name: f.properties.name }),
+          click: (e) => {
+            // Keep the click from reaching the map, where it would clear the selection.
+            L.DomEvent.stopPropagation(e);
+            onSelect?.({ id: f.id, name: f.properties.name });
+          },
         });
       },
     }).addTo(map);
 
+    // Clicking outside the states (e.g. the water) clears the selection.
+    function handleMapClick() {
+      onDeselect?.();
+    }
+    if (selectedId) map.on("click", handleMapClick);
+
     return () => {
       layer.remove();
+      map.off("click", handleMapClick);
     };
-  }, [map, counts, year, onHover, showRates, selectedId, onSelect]);
+  }, [map, counts, year, onHover, showRates, selectedId, onSelect, onDeselect]);
 
   // Zoom to the selected state, and back out when the selection is cleared.
   const zoomedId = useRef(null);

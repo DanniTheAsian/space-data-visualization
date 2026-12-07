@@ -1,0 +1,185 @@
+/* Scoped to the sky events timeline; matches HistoricalTimeline's purple theme. */
+.sky-events {
+  margin-top: 20px;
+  color: #e9eaf2;
+}
+
+.sky-events h3 {
+  margin: 3px 0 4px;
+  font-size: 1.18rem;
+}
+
+.sky-events__eyebrow {
+  color: #b19aff;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.sky-events__subtitle {
+  color: #b9bfcd;
+  font-size: .82rem;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+.sky-events__views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px;
+  margin-bottom: 12px;
+  border: 1px solid #3d3a53;
+  background: #222439;
+  border-radius: 12px;
+}
+
+.sky-events__view {
+  flex: 1 1 auto;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #d0cfe0;
+  font: inherit;
+  font-size: .78rem;
+  padding: 9px 7px;
+  cursor: pointer;
+}
+
+.sky-events__view:hover { background: #39344f; }
+
+.sky-events__view.is-active {
+  color: #ffffff;
+  background: #6748aa;
+  border-color: #a78ce6;
+  font-weight: 700;
+}
+
+.sky-events__chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.sky-events__grid { stroke: #2a2e40; }
+.sky-events__axis { stroke: #4f526b; }
+
+.sky-events__tick {
+  fill: #9097a8;
+  font-size: 10px;
+}
+
+.sky-events__current {
+  stroke: #b19aff;
+  stroke-dasharray: 4 3;
+  stroke-width: 1.5;
+}
+
+.sky-events__reporting { cursor: pointer; }
+.sky-events__reporting line { stroke: #8a90a3; stroke-dasharray: 2 3; }
+.sky-events__reporting text { fill: #9097a8; font-size: 10px; }
+
+.sky-events__point { cursor: pointer; }
+.sky-events__point circle { fill: #c8a6ff; stroke: #161923; stroke-width: 2; }
+.sky-events__point.is-active circle { stroke: #ffffff; }
+.sky-events__stem { stroke: #8b74d6; stroke-width: 2; opacity: .7; }
+.sky-events__period { fill: #c8a6ff; opacity: .3; }
+
+.sky-events__rank {
+  fill: #b9bfcd;
+  font-size: 10px;
+}
+.sky-events__point.is-active .sky-events__rank { fill: #ffffff; font-weight: 700; }
+
+.sky-events__point:focus-visible,
+.sky-events__reporting:focus-visible { outline: none; }
+.sky-events__point:focus-visible circle { stroke: #a6e9fa; }
+
+.sky-events__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0 12px;
+}
+
+.sky-events__chip {
+  border: 1px solid #3d3a53;
+  background: #1b2030;
+  color: #d0cfe0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .74rem;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+
+.sky-events__chip:hover { background: #2a2740; }
+.sky-events__chip.is-active { border-color: #a78ce6; color: #ffffff; background: #39344f; }
+
+.sky-events__chip:focus-visible,
+.sky-events__view:focus-visible {
+  outline: 2px solid #a6e9fa;
+  outline-offset: 2px;
+}
+
+.sky-events__card {
+  background: #1b2030;
+  border: 1px solid #33344e;
+  border-radius: 11px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sky-events__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #b9bfcd;
+  font-size: .76rem;
+}
+
+.sky-events__tag {
+  border-radius: 999px;
+  background: #292742;
+  color: #ded5ff;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.sky-events__card p {
+  color: #c1c6d2;
+  font-size: .85rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.sky-events__card .sky-events__reports { color: #ded5ff; font-size: .8rem; }
+
+.sky-events__card a {
+  color: #8cdcf5;
+  font-size: .8rem;
+  text-decoration: underline;
+  align-self: flex-start;
+}
+
+.sky-events__empty {
+  background: #1b2030;
+  color: #c1c6d2;
+  border: 1px dashed #4f526b;
+  padding: 14px;
+  border-radius: 10px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.sky-events__footnote {
+  font-size: .73rem;
+  line-height: 1.5;
+  color: #aab0c1;
+  margin-top: 8px;
+}

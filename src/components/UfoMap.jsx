@@ -11,6 +11,11 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import SightingPopup from "./SightingPopup";
+import HeatmapLayer from "./HeatmapLayer";
+import MapControls from "./MapControls";
+import StateLayer from "./StateLayer";
+import { countByState } from "../lib/stateCounts";
+import { per100k, stateSummary } from "../lib/statePopulation";
 import "./SightingPopup.css";
 
 // Map boundaries
@@ -41,6 +46,7 @@ const SHAPE_COLORS = {
 
 const DEFAULT_ICON_COLOR = "#e2e8f0";
 const ICON_SIZE = 22;
+const EMPTY_SIGHTINGS = [];
 
 // Load the SVGs from src/assets (e.g. 16-fireball.svg -> fireball)
 const svgFiles = import.meta.glob("../assets/[0-9][0-9]-*.svg", {
@@ -306,8 +312,30 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
   );
 }
 
-export default function UfoMap({ sightings = [], onSelect }) {
+export default function UfoMap({
+  sightings = [],
+  onSelect,
+  shapeFilter = "all",
+  showSightings = true,
+  onShapeCountsChange,
+}) {
   const [nuforcById, setNuforcById] = useState(() => new Map());
+  const [showHeatmap, setShowHeatmap] = useState(false);
+  const [showStates, setShowStates] = useState(false);
+  // State under the mouse: { id, name } or null
+  const [hoveredState, setHoveredState] = useState(null);
+
+  // Numbers for the hovered state in the selected year (also updates during Play)
+  let hovered = null;
+  if (hoveredState) {
+    const count = countByState(sightings).get(hoveredState.id) ?? 0;
+    hovered = stateSummary(
+      hoveredState.name,
+      count,
+      per100k(count, hoveredState.id, year),
+      year
+    );
+  }
 
   // Fetch optional report details from the public folder; do not import it
   useEffect(() => {
@@ -339,7 +367,46 @@ export default function UfoMap({ sightings = [], onSelect }) {
     return () => controller.abort();
   }, []);
 
+  // Count sightings in the selected year, using the SAME shape lookup
+  // as the map. Count only sightings with valid coordinates, like Supercluster.
+  const shapeCounts = useMemo(() => {
+    const counts = { all: 0 };
+
+    for (const sighting of sightings) {
+      const lat = Number(sighting.lat);
+      const lng = Number(sighting.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+
+      const shape = String(getSightingShape(sighting, nuforcById))
+        .trim()
+        .toLowerCase() || "unknown";
+
+      counts.all += 1;
+      counts[shape] = (counts[shape] ?? 0) + 1;
+    }
+
+    return counts;
+  }, [sightings, nuforcById]);
+
+  // Update the dropdown counts when the year or NUFORC details change.
+  useEffect(() => {
+    onShapeCountsChange?.(shapeCounts);
+  }, [shapeCounts, onShapeCountsChange]);
+
+  // Filter before clustering; hiding the layer does not change counts.
+  const visibleSightings = useMemo(() => {
+    if (!showSightings) return EMPTY_SIGHTINGS;
+    if (shapeFilter === "all") return sightings;
+
+    return sightings.filter((sighting) =>
+      String(getSightingShape(sighting, nuforcById))
+        .trim()
+        .toLowerCase() === shapeFilter
+    );
+  }, [sightings, nuforcById, shapeFilter, showSightings]);
+
   return (
+    <div className="map-wrapper">
     <MapContainer
       bounds={USA_BOUNDS}
       maxBounds={MAX_BOUNDS}
@@ -356,11 +423,33 @@ export default function UfoMap({ sightings = [], onSelect }) {
         url={`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
       />
 
-      <ClusteredSightings
-        sightings={sightings}
-        onSelect={onSelect}
-        nuforcById={nuforcById}
-      />
+      {showStates && (
+        <StateLayer sightings={sightings} year={year} onHover={setHoveredState} />
+      )}
+
+      {/* The heatmap replaces the markers so the density is readable */}
+      {showHeatmap ? (
+        <HeatmapLayer sightings={sightings} />
+      ) : (
+        <ClusteredSightings
+          sightings={sightings}
+          onSelect={onSelect}
+          nuforcById={nuforcById}
+        />
+      )}
     </MapContainer>
+
+    {/* Outside MapContainer so clicks on the controls do not reach the map */}
+    <MapControls
+      showHeatmap={showHeatmap}
+      onToggleHeatmap={() => setShowHeatmap((on) => !on)}
+      showStates={showStates}
+      onToggleStates={() => {
+        setShowStates((on) => !on);
+        setHoveredState(null);
+      }}
+      hovered={hovered}
+    />
+    </div>
   );
 }

@@ -77,21 +77,69 @@ function scatterPoints(populationRows, rates, year) {
   return points;
 }
 
-// Axis ranges covering every year, so the axes stay put when the year changes
-function scatterDomains(populationRows, allSightings, years) {
-  let minX = Infinity, maxX = -Infinity, maxY = 0;
-  for (const year of years) {
-    for (const p of scatterPoints(populationRows, ratesByState(allSightings, year), year)) {
-      minX = Math.min(minX, p.bachelorPct);
-      maxX = Math.max(maxX, p.bachelorPct);
-      maxY = Math.max(maxY, p.rate);
+// Scatter points for every year with education data: Map { year -> points }
+function pointsByYear(data, allSightings) {
+  const byYear = new Map();
+  for (const year of data.years) {
+    if (year > LAST_YEAR) continue;
+    byYear.set(year, scatterPoints(data.population, ratesByState(allSightings, year), year));
+  }
+  return byYear;
+}
+
+// Each state's average over all years. Single years are noisy for small states.
+function averagePoints(byYear) {
+  const sums = new Map();
+  for (const points of byYear.values()) {
+    for (const p of points) {
+      const sum = sums.get(p.id) ?? { ...p, bachelorPct: 0, rate: 0, n: 0 };
+      sum.bachelorPct += p.bachelorPct;
+      sum.rate += p.rate;
+      sum.n += 1;
+      sums.set(p.id, sum);
     }
   }
-  if (!Number.isFinite(minX)) return null;
-  return {
-    x: [Math.floor(minX / 5) * 5, Math.ceil(maxX / 5) * 5],
-    y: [0, Math.ceil(maxY)],
-  };
+  return [...sums.values()].map(({ n, ...p }) => ({
+    ...p,
+    bachelorPct: p.bachelorPct / n,
+    rate: p.rate / n,
+  }));
+}
+
+// Education range over all years, so the x axis stays the same when the year changes
+function educationDomain(byYear) {
+  const values = [...byYear.values()].flat().map((p) => p.bachelorPct);
+  if (values.length === 0) return ["auto", "auto"];
+  return [
+    Math.floor(Math.min(...values) / 5) * 5,
+    Math.ceil(Math.max(...values) / 5) * 5,
+  ];
+}
+
+// Pearson's r between education and sightings. Only used to pick the sentence below.
+function correlation(points) {
+  const n = points.length;
+  if (n < 3) return null;
+  const meanX = points.reduce((s, p) => s + p.bachelorPct, 0) / n;
+  const meanY = points.reduce((s, p) => s + p.rate, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (const p of points) {
+    sxy += (p.bachelorPct - meanX) * (p.rate - meanY);
+    sxx += (p.bachelorPct - meanX) ** 2;
+    syy += (p.rate - meanY) ** 2;
+  }
+  return sxx === 0 || syy === 0 ? null : sxy / Math.sqrt(sxx * syy);
+}
+
+// The pattern in the dots in plain words (thresholds: 0.1 / 0.3 / 0.5)
+function describeConnection(r) {
+  if (r == null) return null;
+  const size = Math.abs(r);
+  if (size < 0.1) return "No clear connection: states with more college graduates do not report more or fewer sightings.";
+  const direction = r > 0 ? "more" : "fewer";
+  if (size < 0.3) return `Only a weak connection: states with more college graduates report slightly ${direction} sightings, with many exceptions.`;
+  if (size < 0.5) return `Some connection: states with more college graduates tend to report ${direction} sightings.`;
+  return `A clear connection: states with more college graduates report ${direction} sightings.`;
 }
 
 // Sightings per 100k for one state, or for the 50 states together
@@ -119,7 +167,6 @@ function yearView(data, allSightings, stateName, stateId, year) {
     education: hasData
       ? educationBreakdown(data.education, data.population, stateName, year)
       : [],
-    points: hasData ? scatterPoints(data.population, rates, year) : [],
   };
 }
 
@@ -136,6 +183,19 @@ function StateDot({ cx, cy, payload, selectedId }) {
       stroke={isSelected ? COLORS.text : "none"}
       strokeWidth={1.5}
     />
+  );
+}
+
+function ScatterTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0].payload;
+
+  return (
+    <div className="demography-tooltip" style={TOOLTIP_STYLE.contentStyle}>
+      <strong>{point.name}</strong>
+      <div>College graduates: {formatPct(point.bachelorPct)}</div>
+      <div>Sightings per 100,000: {formatRate(point.rate)}</div>
+    </div>
   );
 }
 
@@ -178,20 +238,11 @@ function NoData({ text, chart = false }) {
   );
 }
 
-function ScatterTooltip({ active, payload }) {
-  if (!active || !payload?.length) return null;
-  const point = payload[0].payload;
-
-  return (
-    <div className="demography-tooltip" style={TOOLTIP_STYLE.contentStyle}>
-      <strong>{point.name}</strong>
-      <div>Bachelor+: {formatPct(point.bachelorPct)}</div>
-      <div>Sightings per 100k: {formatRate(point.rate)}</div>
-    </div>
-  );
-}
-
-export default function Demography({ allSightings = [], selectedState = null, year = null }) {
+export default function Demography({
+  allSightings = [],
+  selectedState = null,
+  year = null,
+}) {
   const { data, error } = useDemographyData();
   const stateName = selectedState?.name ?? null;
   const stateId = selectedState?.id ?? null;
@@ -215,22 +266,30 @@ export default function Demography({ allSightings = [], selectedState = null, ye
     };
   }, [data, stateName]);
 
-  const domains = useMemo(
-    () =>
-      data
-        ? scatterDomains(
-            data.population,
-            allSightings,
-            data.years.filter((y) => y <= LAST_YEAR)
-          )
-        : null,
+  // Every state for every year with education data
+  const yearlyPoints = useMemo(
+    () => (data ? pointsByYear(data, allSightings) : null),
     [data, allSightings]
   );
+
+  // "All" uses each state's average; a single year uses that year
+  const scatter = useMemo(() => {
+    if (!yearlyPoints) return null;
+    const points =
+      year == null ? averagePoints(yearlyPoints) : yearlyPoints.get(year) ?? [];
+    return {
+      points,
+      summary: describeConnection(correlation(points)),
+      xDomain: educationDomain(yearlyPoints),
+    };
+  }, [yearlyPoints, year]);
 
   if (error) return <p>Could not load demographic data: {error}</p>;
   if (!view) return <p>Loading demographic data…</p>;
 
-  const { summary, education, points, sightingRate, hasData } = view;
+  const { summary, education, sightingRate, hasData } = view;
+  const groupPeriod =
+    year == null ? `average ${data.years[0]}–${LAST_YEAR}` : String(year);
   const areaName = stateName ?? "United States";
   const noDataText = `No data for ${shownYear}`;
 
@@ -238,8 +297,9 @@ export default function Demography({ allSightings = [], selectedState = null, ye
     <div className="demography">
       <h2>Demography / {areaName}</h2>
       <p className="demography-intro">
-        Education among residents aged 25 and over, compared with UFO sightings
-        in {shownYear}.
+        {year == null
+          ? `Education among residents aged 25 and over, compared with UFO sightings. Key figures are for ${shownYear}, the latest year with data.`
+          : `Education among residents aged 25 and over, compared with UFO sightings in ${shownYear}.`}
       </p>
       {!hasData && (
         <p className="demography-note">
@@ -282,52 +342,65 @@ export default function Demography({ allSightings = [], selectedState = null, ye
       <section>
         <h2>Education vs. Sightings</h2>
         <p className="demography-intro">
-          Each dot is a state: share with a bachelor&apos;s degree or higher against
-          sightings per 100,000 residents.
+          Each dot is one of the 50 states ({groupPeriod}). Further right means more
+          college graduates, higher up means more sightings per 100,000 residents.
         </p>
-        {points.length === 0 ? (
+        {scatter.points.length === 0 ? (
           <NoData text={noDataText} chart />
         ) : (
-          <div className="demography-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <ScatterChart margin={{ top: 10, right: 12, bottom: 16, left: 0 }}>
-                <CartesianGrid stroke={COLORS.border} strokeDasharray="3 3" />
-                <XAxis
-                  type="number"
-                  dataKey="bachelorPct"
-                  name="Bachelor+"
-                  unit="%"
-                  domain={domains?.x ?? ["auto", "auto"]}
-                  allowDataOverflow
-                  tickFormatter={(v) => Math.round(v)}
-                  tick={AXIS_TICK}
-                  label={{
-                    value: "Bachelor's or higher (%)",
-                    position: "insideBottom",
-                    offset: -10,
-                    fill: COLORS.textMuted,
-                    fontSize: 11,
-                  }}
-                />
-                <YAxis
-                  type="number"
-                  dataKey="rate"
-                  name="Per 100k"
-                  domain={domains?.y ?? [0, "auto"]}
-                  allowDataOverflow
-                  width={44}
-                  tick={AXIS_TICK}
-                />
-                <Tooltip content={<ScatterTooltip />} cursor={{ strokeDasharray: "3 3" }} />
-                {/* Fixed order and no animation, so dots only move when the data does */}
-                <Scatter
-                  data={points}
-                  isAnimationActive={false}
-                  shape={<StateDot selectedId={stateId} />}
-                />
-              </ScatterChart>
-            </ResponsiveContainer>
-          </div>
+          <>
+            {scatter.summary && (
+              <p className="demography-correlation">{scatter.summary}</p>
+            )}
+            <div className="demography-chart">
+              <ResponsiveContainer width="100%" height="100%">
+                <ScatterChart margin={{ top: 10, right: 12, bottom: 18, left: 6 }}>
+                  <CartesianGrid stroke={COLORS.border} strokeDasharray="3 3" />
+                  <XAxis
+                    type="number"
+                    dataKey="bachelorPct"
+                    name="College graduates"
+                    unit="%"
+                    domain={scatter.xDomain}
+                    tickFormatter={(v) => Math.round(v)}
+                    tick={AXIS_TICK}
+                    label={{
+                      value: "College graduates (%)",
+                      position: "insideBottom",
+                      offset: -12,
+                      fill: COLORS.textMuted,
+                      fontSize: 11,
+                    }}
+                  />
+                  <YAxis
+                    type="number"
+                    dataKey="rate"
+                    name="Sightings per 100,000"
+                    // Always from 0, so differences are not exaggerated
+                    domain={[0, "auto"]}
+                    width={44}
+                    tick={AXIS_TICK}
+                    label={{
+                      value: "Sightings per 100,000",
+                      angle: -90,
+                      position: "insideLeft",
+                      offset: 10,
+                      style: { textAnchor: "middle" },
+                      fill: COLORS.textMuted,
+                      fontSize: 11,
+                    }}
+                  />
+                  <Tooltip content={<ScatterTooltip />} cursor={{ strokeDasharray: "3 3" }} />
+                  {/* Fixed order and no animation, so dots only move when the data does */}
+                  <Scatter
+                    data={scatter.points}
+                    isAnimationActive={false}
+                    shape={<StateDot selectedId={stateId} />}
+                  />
+                </ScatterChart>
+              </ResponsiveContainer>
+            </div>
+          </>
         )}
       </section>
 

@@ -9,8 +9,8 @@ export default function Overview({ sightings, stateName, year, compare = null, o
     <>
       <h2>Overview / {stateName ?? "United states"}</h2>
         <p style={{ fontSize: 12 }}>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit,
-          sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+          The number of reported UFO sightings and how it has changed over
+          the years, or month by month within a single year.
         </p>
       <TotalSightings sightings={sightings} year={year} compare={compare} />
 
@@ -25,8 +25,8 @@ export default function Overview({ sightings, stateName, year, compare = null, o
         <h2>Shape Distribution</h2>
 
         <p style={{ fontSize: 12}}>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit,
-          sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+          The shapes people describe when they report a sighting, from simple
+          lights and fireballs to triangles and disks.
         </p>
 
         <ShapeChart year={year} compare={compare} sightings={sightings} />
@@ -35,11 +35,10 @@ export default function Overview({ sightings, stateName, year, compare = null, o
       <div>
         <h2>Activity Over Time</h2>
           <p style={{ fontSize: 12 }}>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit,
-          sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+          When sightings happen during the week, by weekday and hour of the
+          day. Brighter cells mean more reports.
         </p>
         <ActivityHeatmap year={year} compare={compare} sightings={sightings} />
-      </div>
-    </>
+      </div>    </>
   );
 }

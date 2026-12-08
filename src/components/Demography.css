@@ -112,3 +112,11 @@
   box-sizing: border-box;
   height: 260px;
 }
+
+/* Plain-language summary above the scatter */
+.demography-correlation {
+  margin: 0 0 8px;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+}

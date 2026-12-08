@@ -1,8 +1,9 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import {
   AttributionControl,
+  Circle,
   MapContainer,
   Marker,
   Popup,
@@ -10,10 +11,12 @@ import {
   useMap,
   useMapEvents,
 } from "react-leaflet";
-import Supercluster from "supercluster";
-import { shapeColor, shapeIconUrl, shapeSvgs } from "../lib/shapeIcons";
+import { createClusterWorkerClient } from "./clusterWorkerClient";
+import { shapeIconUrl, shapeSvgs } from "../lib/shapeIcons";
 import HeatmapLayer from "./HeatmapLayer";
-import SightingPopup from "./SightingPopup";
+import LocationSearch from "./LocationSearch";
+import SightingWindow from "./SightingWindow";
+import CoincidentSightingsBrowser from "./CoincidentSightingsBrowser";
 import "./SightingPopup.css";
 import StateLayer from "./StateLayer";
 
@@ -30,9 +33,24 @@ const MAX_BOUNDS = [
 
 const MAP_MAX_ZOOM = 16;
 
-// Supercluster settings
-const CLUSTER_MAX_ZOOM = 13;
-const CLUSTER_RADIUS = 50;
+// Supercluster settings. maxZoom matches the library's own default/demo
+// (Mapbox's "6 million points in Leaflet" showcase uses 16) -- clustering
+// should keep helping almost all the way to max zoom, not switch off early.
+const CLUSTER_MAX_ZOOM = 10;
+const CLUSTER_RADIUS = 150;
+
+// Every sighting in this dataset is only ever "city" location precision, not
+// a street address -- a plain approximate-area circle is honest about that,
+// unlike a real municipal boundary (which would answer a different question:
+// legal city limits, not geocoding uncertainty). One flat radius since we
+// have no per-location precision data to vary it meaningfully.
+const APPROX_LOCATION_RADIUS_M = 5000;
+
+// Dense cities can put far more than this many individual (non-cluster)
+// points in view at once past CLUSTER_MAX_ZOOM -- cap how many render, and
+// reveal them this many at a time across animation frames.
+const MAX_INDIVIDUAL_MARKERS = 400;
+const MARKER_RENDER_CHUNK = 80;
 
 const ICON_SIZE = 22;
 const EMPTY_SIGHTINGS = [];
@@ -62,37 +80,6 @@ function getShapeIcon(shape) {
 function getSightingShape(s, nuforcById) {
   const report = nuforcById.get(String(s.id).trim());
   return report?.shape || s.shape || "unknown";
-}
-
-// Cache one Supercluster index per sightings array (e.g. per year)
-const indexCache = new WeakMap();
-
-function getIndex(sightings) {
-  let index = indexCache.get(sightings);
-  if (index) return index;
-
-  const points = [];
-  for (const s of sightings) {
-    const lat = Number(s.lat);
-    const lng = Number(s.lng);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-
-    points.push({
-      type: "Feature",
-      properties: s,
-      // GeoJSON uses [longitude, latitude]
-      geometry: { type: "Point", coordinates: [lng, lat] },
-    });
-  }
-
-  index = new Supercluster({
-    radius: CLUSTER_RADIUS,
-    maxZoom: CLUSTER_MAX_ZOOM,
-    minPoints: 2,
-  });
-  index.load(points);
-  indexCache.set(sightings, index);
-  return index;
 }
 
 // Load extra NUFORC details only for the sighting that is clicked
@@ -127,6 +114,18 @@ function getView(map) {
   };
 }
 
+// Popups open upward from the marker, so a bigger margin is needed above it
+// than to the sides/below. Only pan the map when the point would land outside
+// this comfortable zone -- a click well within view should never move it.
+const POPUP_VIEW_MARGINS = { left: 160, right: 160, top: 300, bottom: 40 };
+
+function isComfortablyInView(map, lat, lng, margins = POPUP_VIEW_MARGINS) {
+  const point = map.latLngToContainerPoint([lat, lng]);
+  const size = map.getSize();
+  return point.x >= margins.left && point.x <= size.x - margins.right &&
+    point.y >= margins.top && point.y <= size.y - margins.bottom;
+}
+
 function clusterIcon(count) {
   const size = count < 10 ? 28 : count < 100 ? 36 : count < 1000 ? 46 : 56;
   const key = `${size}-${count}`;
@@ -145,7 +144,7 @@ function clusterIcon(count) {
   return icon;
 }
 
-function ClusteredSightings({ sightings, onSelect, nuforcById }) {
+function ClusteredSightings({ sightings, onSelect, nuforcById, focusRequest, duplicateOf }) {
   const map = useMap();
   const [view, setView] = useState(() => getView(map));
 
@@ -153,29 +152,113 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
     moveend: () => setView(getView(map)),
   });
 
-  const index = useMemo(() => getIndex(sightings), [sightings]);
-  const features = useMemo(
-    () => index.getClusters(view.bbox, view.zoom),
-    [index, view]
-  );
+  // Supercluster indexing/queries run in a Web Worker, off the main thread --
+  // per Mapbox's own Supercluster writeup, this is how the initial index
+  // build avoids blocking map rendering even for large point counts.
+  const workerRef = useRef(null);
+  useEffect(() => {
+    const client = createClusterWorkerClient();
+    workerRef.current = client;
+    return () => client.terminate();
+  }, []);
 
-  // Keep only the popup belonging to the current sightings index
+  const [loadGeneration, setLoadGeneration] = useState(0);
+  useEffect(() => {
+    const points = [];
+    for (const s of sightings) {
+      const lat = Number(s.lat);
+      const lng = Number(s.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+      points.push({
+        type: "Feature",
+        properties: s,
+        // GeoJSON uses [longitude, latitude]
+        geometry: { type: "Point", coordinates: [lng, lat] },
+      });
+    }
+    let cancelled = false;
+    workerRef.current
+      ?.load(points, { radius: CLUSTER_RADIUS, maxZoom: CLUSTER_MAX_ZOOM, minPoints: 2 })
+      .then(() => { if (!cancelled) setLoadGeneration((n) => n + 1); });
+    return () => { cancelled = true; };
+  }, [sightings]);
+
+  const [features, setFeatures] = useState([]);
+  useEffect(() => {
+    if (!loadGeneration) return;
+    let cancelled = false;
+    workerRef.current.getClusters(view.bbox, view.zoom).then((clusters) => {
+      if (!cancelled) setFeatures(clusters);
+    });
+    return () => { cancelled = true; };
+  }, [loadGeneration, view]);
+
+  // Past CLUSTER_MAX_ZOOM, dense cities can put thousands of individual
+  // markers in view at once -- that many real Leaflet DOM markers created in
+  // one synchronous pass is what actually causes the lag. Cluster bubbles
+  // themselves stay uncapped (there are never many of those at once); only
+  // uncapped individual points are capped and revealed progressively.
+  const clusterFeatures = useMemo(() => features.filter((f) => f.properties.cluster), [features]);
+  const pointFeatures = useMemo(() => features.filter((f) => !f.properties.cluster), [features]);
+  const cappedPointFeatures = useMemo(
+    () => pointFeatures.slice(0, MAX_INDIVIDUAL_MARKERS),
+    [pointFeatures]
+  );
+  const overflowCount = Math.max(0, pointFeatures.length - MAX_INDIVIDUAL_MARKERS);
+
+  // Reveal the capped markers in small batches across animation frames
+  // instead of all at once, so settling on a new view doesn't freeze the
+  // browser for a moment.
+  const [visibleCount, setVisibleCount] = useState(0);
+  useEffect(() => {
+    setVisibleCount(0);
+    if (!cappedPointFeatures.length) return;
+    let cancelled = false;
+    let count = 0;
+    let raf;
+    function step() {
+      if (cancelled) return;
+      count = Math.min(count + MARKER_RENDER_CHUNK, cappedPointFeatures.length);
+      setVisibleCount(count);
+      if (count < cappedPointFeatures.length) raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+    return () => { cancelled = true; cancelAnimationFrame(raf); };
+  }, [cappedPointFeatures]);
+  const visiblePointFeatures = cappedPointFeatures.slice(0, visibleCount);
+
+  // Keep only the popup belonging to the current sightings array
   const [popup, setPopup] = useState(null);
-  const activePopup = popup?.index === index ? popup : null;
+  const lastHandledFocus = useRef(null);
+  useEffect(() => {
+    if (!focusRequest || lastHandledFocus.current === focusRequest) return;
+    const source = focusRequest.sighting;
+    const lat = Number(source?.lat), lng = Number(source?.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    lastHandledFocus.current = focusRequest;
+    const selected = enrichSighting(source, nuforcById);
+    map.panTo([lat, lng], { animate: true, duration: 0.65 });
+    setPopup({ sightingsRef: sightings, type: 'sighting', position: [lat, lng], sighting: selected });
+    onSelect?.(selected);
+  }, [focusRequest, sightings, map, nuforcById, onSelect]);
+  const activePopup = popup?.sightingsRef === sightings ? popup : null;
 
   function openSighting(s) {
     const enriched = enrichSighting(s, nuforcById);
     onSelect?.(enriched);
+    if (!isComfortablyInView(map, enriched.lat, enriched.lng)) {
+      map.panTo([enriched.lat, enriched.lng], { animate: true, duration: 0.4 });
+    }
     setPopup({
-      index,
+      sightingsRef: sightings,
       type: "sighting",
       position: [enriched.lat, enriched.lng],
       sighting: enriched,
     });
   }
 
-  function handleClusterClick(clusterId, lat, lng) {
-    const expansionZoom = index.getClusterExpansionZoom(clusterId);
+  async function handleClusterClick(clusterId, lat, lng) {
+    const expansionZoom = await workerRef.current.getClusterExpansionZoom(clusterId);
 
     if (expansionZoom <= CLUSTER_MAX_ZOOM) {
       map.flyTo([lat, lng], Math.min(expansionZoom, MAP_MAX_ZOOM), {
@@ -184,37 +267,46 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
       return;
     }
 
-    // Coincident sightings cannot split further: show a list instead
+    if (!isComfortablyInView(map, lat, lng)) {
+      map.panTo([lat, lng], { animate: true, duration: 0.4 });
+    }
+
+    // Coincident sightings cannot split further: show a list instead.
+    // Drop flagged duplicate-signature ids from this display-only count/list
+    // -- they're still fully present on the map and individually viewable,
+    // just not double-counted here (see duplicateOf's loader above).
+    const leaves = await workerRef.current.getLeaves(clusterId, Infinity);
     setPopup({
-      index,
+      sightingsRef: sightings,
       type: "list",
       position: [lat, lng],
-      sightings: index
-        .getLeaves(clusterId, Infinity)
+      sightings: leaves
         .map((feature) => feature.properties)
+        .filter((s) => !duplicateOf.has(String(s.id)))
         .sort((a, b) => String(b.date).localeCompare(String(a.date))),
     });
   }
 
   return (
     <>
-      {features.map((feature) => {
+      {clusterFeatures.map((feature) => {
         const [lng, lat] = feature.geometry.coordinates;
         const props = feature.properties;
+        return (
+          <Marker
+            key={`c-${props.cluster_id}`}
+            position={[lat, lng]}
+            icon={clusterIcon(props.point_count)}
+            eventHandlers={{
+              click: () => handleClusterClick(props.cluster_id, lat, lng),
+            }}
+          />
+        );
+      })}
 
-        if (props.cluster) {
-          return (
-            <Marker
-              key={`c-${props.cluster_id}`}
-              position={[lat, lng]}
-              icon={clusterIcon(props.point_count)}
-              eventHandlers={{
-                click: () => handleClusterClick(props.cluster_id, lat, lng),
-              }}
-            />
-          );
-        }
-
+      {visiblePointFeatures.map((feature) => {
+        const [lng, lat] = feature.geometry.coordinates;
+        const props = feature.properties;
         const shape = getSightingShape(props, nuforcById);
 
         return (
@@ -227,16 +319,47 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
         );
       })}
 
+      {overflowCount > 0 && (
+        <div className="cluster-overflow-badge">
+          +{overflowCount.toLocaleString('en-US')} more · zoom in
+        </div>
+      )}
+
+            {activePopup?.type === 'sighting' &&
+        !visiblePointFeatures.some((f) =>
+          String(f.properties.id) === String(activePopup.sighting.id)) && (
+          <Marker
+            key={'focus-' + activePopup.sighting.id}
+            position={activePopup.position}
+            icon={getShapeIcon(getSightingShape(activePopup.sighting, nuforcById))}
+            zIndexOffset={1000}
+          />
+        )}
+
+      {activePopup && (
+        <Circle
+          key={`approx-${activePopup.position.join(",")}`}
+          center={activePopup.position}
+          radius={APPROX_LOCATION_RADIUS_M}
+          pathOptions={{
+            color: '#00e5ff',
+            weight: 1.5,
+            dashArray: '6 6',
+            fillColor: '#00e5ff',
+            fillOpacity: 0.08,
+          }}
+          interactive={false}
+        />
+      )}
+
       {activePopup && (
         <Popup
           key={`${activePopup.type}-${activePopup.position.join(",")}-${activePopup.sighting?.id ?? ""}`}
           position={activePopup.position}
           className="ufo-leaflet-popup"
-          maxWidth={300}
-          minWidth={200}
-          autoPan={true}
-          keepInView={true}
-          autoPanPadding={[50, 50]}
+          maxWidth={380}
+          minWidth={260}
+          autoPan={false}
           eventHandlers={{
             remove: () =>
               setPopup((current) =>
@@ -245,29 +368,13 @@ function ClusteredSightings({ sightings, onSelect, nuforcById }) {
           }}
         >
           {activePopup.type === "sighting" ? (
-            <SightingPopup sighting={activePopup.sighting} />
+            <SightingWindow sighting={activePopup.sighting} />
           ) : (
-            <div className="sighting-popup ufo-cluster-list">
-              <span className="popup-label">
-                {activePopup.sightings.length} SIGHTINGS AT THIS LOCATION
-              </span>
-              <ul>
-                {activePopup.sightings.map((s) => {
-                  const shape = getSightingShape(s, nuforcById);
-                  return (
-                    <li key={s.id}>
-                      <button type="button" onClick={() => openSighting(s)}>
-                        <span
-                          className="ufo-cluster-list-dot"
-                          style={{ background: shapeColor(shape) }}
-                        />
-                        {s.date} · {shape}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <CoincidentSightingsBrowser
+              sightings={activePopup.sightings}
+              getShape={(s) => getSightingShape(s, nuforcById)}
+              onSelect={openSighting}
+            />
           )}
         </Popup>
       )}
@@ -285,6 +392,7 @@ export default function UfoMap({
   shapeFilter = "all",
   showSightings = true,
   onShapeCountsChange,
+  focusRequest = null,
 }) {
   const [nuforcById, setNuforcById] = useState(() => new Map());
   // No layer controls on the map: markers are shown and state colours are off
@@ -318,6 +426,39 @@ export default function UfoMap({
     }
 
     loadNuforcData();
+    return () => controller.abort();
+  }, []);
+
+  const [duplicateOf, setDuplicateOf] = useState(() => new Map());
+
+  // Sightings sharing an exact (lat/lng/date/shape/time) signature with
+  // another record -- likely duplicate ingestion between this project's two
+  // source feeds, not independently confirmed (see
+  // sighting-context-duplicates/build-duplicates.py). Used ONLY to avoid
+  // double-counting in the coincident-sightings browser below; every
+  // sighting is still fully present on the map and individually viewable.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadDuplicates() {
+      try {
+        const response = await fetch(
+          `${import.meta.env.BASE_URL}data/sighting-context/duplicates.json`,
+          { signal: controller.signal }
+        );
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!controller.signal.aborted) {
+          setDuplicateOf(new Map(Object.entries(data?.duplicateOf ?? {})));
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.warn("Could not load duplicate-sighting flags:", error);
+        }
+      }
+    }
+
+    loadDuplicates();
     return () => controller.abort();
   }, []);
 
@@ -392,14 +533,18 @@ export default function UfoMap({
         onDeselect={onStateClear}
       />
 
+      <LocationSearch onLocationSelected={() => onSelect?.(null)} />
+
       {/* The heatmap replaces the markers so the density is readable */}
       {showHeatmap ? (
         <HeatmapLayer sightings={sightings} />
       ) : (
         <ClusteredSightings
-          sightings={sightings}
+          sightings={visibleSightings}
           onSelect={onSelect}
           nuforcById={nuforcById}
+          focusRequest={focusRequest}
+          duplicateOf={duplicateOf}
         />
       )}
     </MapContainer>

@@ -1,0 +1,132 @@
+/* Leaflet's own popup chrome is unstyled by default (white box, black text) --
+   this is the actual fix for that, not just the inner content below. */
+.ufo-leaflet-popup .leaflet-popup-content-wrapper {
+  background: #1b2030;
+  color: #e8ebf3;
+  border-radius: 12px;
+}
+.ufo-leaflet-popup .leaflet-popup-tip {
+  background: #1b2030;
+}
+
+.sighting-modal {
+  background: #1b2030;
+  color: #e8ebf3;
+  max-height: 70vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  padding: 4px 14px 4px 10px;
+  box-sizing: border-box;
+}
+
+.modal-location-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+
+.modal-header {
+  margin-bottom: 14px;
+}
+
+.modal-label {
+  color: #9fe3ef;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.modal-header h2 {
+  margin: 4px 0 0;
+  font-size: 16px;
+  color: #f0f3f9;
+}
+
+.modal-info-icon {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 11px;
+  color: #7c879c;
+  cursor: help;
+  vertical-align: middle;
+}
+.modal-info-icon:hover,
+.modal-info-icon:focus-visible {
+  color: #9fe3ef;
+  outline: none;
+}
+
+.modal-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #343b50;
+}
+
+.modal-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.modal-meta-row span {
+  font-size: 11px;
+  color: #9daabe;
+  flex: 0 0 auto;
+}
+
+.modal-meta-row strong {
+  font-size: 13px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.modal-section {
+  margin-top: 14px;
+}
+
+.modal-section h3 {
+  font-size: 12px;
+  color: #9fe3ef;
+  margin-bottom: 7px;
+}
+
+.modal-section p {
+  color: #c3ccde;
+  line-height: 1.55;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.modal-link {
+  display: inline-block;
+  color: #9fe3ef;
+  text-decoration: none;
+  margin-top: 14px;
+  font-size: 12px;
+}
+
+.modal-link:hover {
+  text-decoration: underline;
+}
+
+.modal-subdetails {
+  margin: 14px 0 0;
+}
+.modal-subdetails summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: #9fe3ef;
+  list-style: none;
+}
+.modal-subdetails summary::-webkit-details-marker { display: none; }
+.modal-subdetails summary::before { content: '▸ '; }
+.modal-subdetails[open] summary::before { content: '▾ '; }
+.modal-subdetails p {
+  margin: 8px 0 0;
+  color: #c3ccde;
+  font-size: 13px;
+  line-height: 1.55;
+}

@@ -1,0 +1,110 @@
+/* Self-contained Leaflet map overlay; does not change existing map CSS. */
+.us-location-search {
+  position: absolute;
+  z-index: 1150;
+  top: 14px;
+  left: 62px; /* leave room for Leaflet's zoom buttons */
+  width: min(348px, calc(100% - 78px));
+  max-width: 348px;
+  color: #f3f5ff;
+  font-family: inherit;
+  pointer-events: auto;
+}
+
+.us-location-search * { box-sizing: border-box; }
+
+.us-location-search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 43px;
+  background: #1d2332;
+  border: 1px solid #576079;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  border-radius: 9px;
+  padding: 0 10px 0 12px;
+}
+
+.us-location-search-input-wrap:focus-within {
+  border-color: #b7a3ed;
+  box-shadow: 0 0 0 2px rgba(175, 150, 236, 0.22), 0 6px 22px rgba(0, 0, 0, 0.35);
+}
+
+.us-location-search-icon { height: 17px; width: 17px; flex: 0 0 auto; color: #b9c3d6; }
+
+.us-location-search input {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  outline: 0;
+  min-width: 0;
+  flex: 1;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  height: 100%;
+}
+
+.us-location-search input::placeholder { color: #bcc4d4; opacity: 1; }
+.us-location-search input::-webkit-search-cancel-button { display: none; }
+
+.us-location-clear {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  padding: 0 3px;
+  color: #ced4e1;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 5px;
+}
+.us-location-clear:hover, .us-location-clear:focus-visible { color: #fff; background: #343c52; }
+
+.us-location-dropdown {
+  margin-top: 6px;
+  background: #1c2230;
+  border: 1px solid #495269;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.48);
+  max-height: min(390px, 60vh);
+  overflow-y: auto;
+}
+
+.us-location-result {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 13px;
+  border: none;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  background: transparent;
+  color: #f4f6fb;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.us-location-result:last-child { border-bottom: none; }
+.us-location-result:hover, .us-location-result.is-active {
+  background: #3c365a;
+}
+.us-location-result:focus-visible { outline: 2px solid #bba8f1; outline-offset: -2px; }
+.us-location-result-icon {
+  color: #c4b5fd;
+  font-size: 19px;
+  width: 22px;
+  text-align: center;
+  flex: 0 0 22px;
+}
+.us-location-result-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.us-location-result-title { color: #f3f5fc; font-weight: 600; font-size: 13px; }
+.us-location-result-meta { color: #c5cbda; font-size: 12px; }
+.us-location-message { padding: 14px; color: #ccd3e0; font-size: 13px; }
+
+@media (max-width: 650px) {
+  .us-location-search { left: 57px; top: 11px; width: calc(100% - 70px); }
+  .us-location-search-input-wrap { height: 40px; }
+}

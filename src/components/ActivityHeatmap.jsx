@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from "react";
 
+import { FROM_COLOR, TO_COLOR } from "../lib/compare";
 import { filterByPeriod } from "../lib/period";
 import "./ActivityHeatmap.css";
 
@@ -39,22 +40,127 @@ function cellText({ day, hour, count }) {
   }`;
 }
 
+function findPeak(counts) {
+  let peak = { day: 0, hour: 0, count: 0 };
+  counts.forEach((hours, day) =>
+    hours.forEach((count, hour) => {
+      if (count > peak.count) peak = { day, hour, count };
+    })
+  );
+  return peak;
+}
+
+// Weekday × hour grid. max sets the colour scale, so two grids can share it.
+function HeatmapGrid({ counts, max, label, onHover }) {
+  return (
+    <div
+      className="activity-heatmap-grid"
+      role="img"
+      aria-label={label}
+      onMouseLeave={() => onHover(null)}
+    >
+      {counts.map((hours, day) => (
+        <Fragment key={DAYS[day]}>
+          <span className="activity-heatmap-day">{DAYS[day]}</span>
+
+          {hours.map((count, hour) => (
+            <div
+              key={hour}
+              className="activity-heatmap-cell"
+              style={{ backgroundColor: cellColor(count, max) }}
+              onMouseEnter={() => onHover({ day, hour })}
+            />
+          ))}
+        </Fragment>
+      ))}
+
+      {LABELED_HOURS.map((hour) => (
+        <span
+          key={hour}
+          className="activity-heatmap-hour"
+          // Column 1 holds the weekdays; the last label ends at the right edge
+          style={
+            hour === 23
+              ? { gridColumn: "22 / span 4", textAlign: "right" }
+              : { gridColumn: `${hour + 2} / span 4` }
+          }
+        >
+          {formatHour(hour)}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Legend({ max }) {
+  return (
+    <div className="activity-heatmap-legend" aria-hidden="true">
+      <span>0</span>
+      <div className="activity-heatmap-scale" />
+      <span>{max.toLocaleString("en-US")}</span>
+    </div>
+  );
+}
+
+// Two years with the same colour scale, so equal colours mean equal counts.
+function CompareHeatmaps({ sightings, compare }) {
+  const [hovered, setHovered] = useState(null);
+
+  const years = useMemo(
+    () =>
+      [compare.from, compare.to].map((year) => {
+        const counts = countByDayAndHour(filterByPeriod(sightings, year));
+        return { year, counts, peak: findPeak(counts) };
+      }),
+    [sightings, compare.from, compare.to]
+  );
+  const max = Math.max(...years.map((y) => y.peak.count));
+
+  if (max === 0) {
+    return <p>No sightings with a known time in {compare.from} or {compare.to}.</p>;
+  }
+
+  return (
+    <div className="activity-heatmap">
+      <p className="activity-heatmap-info">
+        {hovered
+          ? years
+              .map(({ year, counts }) => `${year}: ${counts[hovered.day][hovered.hour]}`)
+              .join(" · ") + ` (${DAYS[hovered.day]} ${formatHour(hovered.hour)})`
+          : "Hover a cell to compare the two years."}
+      </p>
+
+      {years.map(({ year, counts, peak }, i) => (
+        <div className="activity-heatmap-year" key={i}>
+          <h3 style={{ color: i === 0 ? FROM_COLOR : TO_COLOR }}>{year}</h3>
+          <HeatmapGrid
+            counts={counts}
+            max={max}
+            label={`Sightings by weekday and hour in ${year}. Peak: ${cellText(peak)}`}
+            onHover={setHovered}
+          />
+        </div>
+      ))}
+
+      <Legend max={max} />
+    </div>
+  );
+}
+
 // Sightings by weekday and hour, for one year or the whole period (year = null).
-export default function ActivityHeatmap({ sightings = [], year = null }) {
+// With compare = { from, to } both years are shown.
+export default function ActivityHeatmap({ sightings = [], year = null, compare = null }) {
+  if (compare) return <CompareHeatmaps sightings={sightings} compare={compare} />;
+  return <SingleHeatmap sightings={sightings} year={year} />;
+}
+
+function SingleHeatmap({ sightings, year }) {
   // Cell under the mouse: { day, hour } or null
   const [hovered, setHovered] = useState(null);
 
   const { counts, peak } = useMemo(() => {
     const counts = countByDayAndHour(filterByPeriod(sightings, year));
-    let peak = { day: 0, hour: 0, count: 0 };
-
-    counts.forEach((hours, day) =>
-      hours.forEach((count, hour) => {
-        if (count > peak.count) peak = { day, hour, count };
-      })
-    );
-
-    return { counts, peak };
+    return { counts, peak: findPeak(counts) };
   }, [sightings, year]);
 
   if (peak.count === 0) {
@@ -69,48 +175,14 @@ export default function ActivityHeatmap({ sightings = [], year = null }) {
           : `Peak: ${cellText(peak)}`}
       </p>
 
-      <div
-        className="activity-heatmap-grid"
-        role="img"
-        aria-label={`Sightings by weekday and hour. Peak: ${cellText(peak)}`}
-        onMouseLeave={() => setHovered(null)}
-      >
-        {counts.map((hours, day) => (
-          <Fragment key={DAYS[day]}>
-            <span className="activity-heatmap-day">{DAYS[day]}</span>
+      <HeatmapGrid
+        counts={counts}
+        max={peak.count}
+        label={`Sightings by weekday and hour. Peak: ${cellText(peak)}`}
+        onHover={setHovered}
+      />
 
-            {hours.map((count, hour) => (
-              <div
-                key={hour}
-                className="activity-heatmap-cell"
-                style={{ backgroundColor: cellColor(count, peak.count) }}
-                onMouseEnter={() => setHovered({ day, hour })}
-              />
-            ))}
-          </Fragment>
-        ))}
-
-        {LABELED_HOURS.map((hour) => (
-          <span
-            key={hour}
-            className="activity-heatmap-hour"
-            // Column 1 holds the weekdays; the last label ends at the right edge
-            style={
-              hour === 23
-                ? { gridColumn: "22 / span 4", textAlign: "right" }
-                : { gridColumn: `${hour + 2} / span 4` }
-            }
-          >
-            {formatHour(hour)}
-          </span>
-        ))}
-      </div>
-
-      <div className="activity-heatmap-legend" aria-hidden="true">
-        <span>0</span>
-        <div className="activity-heatmap-scale" />
-        <span>{peak.count.toLocaleString("en-US")}</span>
-      </div>
+      <Legend max={peak.count} />
     </div>
   );
 }

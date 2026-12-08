@@ -1,0 +1,118 @@
+/* Switch under the nav; the year pickers appear beside it when on */
+.compare-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  /* Line separating compare from the All / Year toggle below */
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-soft);
+  font-size: 13px;
+}
+
+.compare-toggle-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.compare-toggle-switch:focus-visible {
+  outline: 2px solid var(--color-primary-text);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.compare-toggle-track {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-card);
+  transition: background 150ms ease;
+}
+
+.compare-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.compare-toggle-switch[aria-checked="true"] .compare-toggle-track {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.compare-toggle-switch[aria-checked="true"] .compare-toggle-thumb {
+  transform: translateX(14px);
+  background: var(--color-on-primary);
+}
+
+.compare-toggle-years {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.compare-toggle-select {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+}
+
+.compare-toggle-select:focus-within {
+  outline: 2px solid var(--color-primary-text);
+}
+
+.compare-toggle-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.compare-toggle-select select {
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.compare-toggle-select option {
+  background: var(--color-card);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-toggle-track,
+  .compare-toggle-thumb {
+    transition: none;
+  }
+}

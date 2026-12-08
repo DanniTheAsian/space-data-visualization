@@ -1,11 +1,46 @@
 
 import { useId, useMemo, useState } from "react";
 
+import { FROM_COLOR, TO_COLOR } from "../lib/compare";
 import { filterByPeriod } from "../lib/period";
 import { shapeIconUrl } from "../lib/shapeIcons";
 import "./ShapeChart.css";
 
 const TOP_COUNT = 5;
+
+// Compare: one bar per year in each row. rows = [{ shape, from, to }]
+function CompareRows({ rows, maxCount }) {
+  const width = (count) => `${maxCount > 0 ? (count / maxCount) * 100 : 0}%`;
+
+  return (
+    <div className="shape-chart-rows" role="list" aria-label="Observations by shape">
+      {rows.map(({ shape, from, to }) => (
+        <div className="shape-chart-row is-compare" role="listitem" key={shape}>
+          <img className="shape-chart-icon" src={shapeIconUrl(shape)} alt="" />
+          <span className="shape-chart-name">{shape}</span>
+
+          <div className="shape-chart-bars" aria-hidden="true">
+            <div className="shape-chart-bar" style={{ width: width(from), background: FROM_COLOR }} />
+            <div className="shape-chart-bar" style={{ width: width(to), background: TO_COLOR }} />
+          </div>
+
+          <span className="shape-chart-count">
+            {from} → {to}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function countShapes(sightings, year) {
+  const counts = {};
+  filterByPeriod(sightings, year).forEach((sighting) => {
+    const shape = sighting.shape?.trim().toLowerCase();
+    if (shape) counts[shape] = (counts[shape] || 0) + 1;
+  });
+  return counts;
+}
 
 function ShapeRows({ rows, maxCount }) {
   return (
@@ -32,41 +67,45 @@ function ShapeRows({ rows, maxCount }) {
 }
 
 // Shows the most frequent shapes; the rest unfold with "Show more".
-export default function ShapeChart({ sightings = [], year }) {
+// With compare = { from, to } each shape gets a bar per year, sorted by the second year.
+export default function ShapeChart({ sightings = [], year, compare = null }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const moreId = useId();
 
   const chartData = useMemo(() => {
-    const counts = {};
+    if (compare) {
+      const from = countShapes(sightings, compare.from);
+      const to = countShapes(sightings, compare.to);
+      return [...new Set([...Object.keys(from), ...Object.keys(to)])]
+        .map((shape) => ({ shape, from: from[shape] || 0, to: to[shape] || 0 }))
+        .sort((a, b) => b.to - a.to || b.from - a.from);
+    }
 
-    filterByPeriod(sightings, year)
-      .forEach((sighting) => {
-        const shape = sighting.shape?.trim().toLowerCase();
-
-        if (!shape) return;
-
-        counts[shape] = (counts[shape] || 0) + 1;
-      });
-
-    return Object.entries(counts)
+    return Object.entries(countShapes(sightings, year))
       .map(([shape, count]) => ({
         shape,
         count,
       }))
       .sort((a, b) => b.count - a.count);
 
-  }, [sightings, year]);
+  }, [sightings, year, compare]);
 
   // Sorted descending, so the first row has the longest bar.
-  const maxCount = chartData[0]?.count ?? 0;
+  const maxCount = compare
+    ? Math.max(0, ...chartData.map((row) => Math.max(row.from, row.to)))
+    : chartData[0]?.count ?? 0;
+  const Rows = compare ? CompareRows : ShapeRows;
 
   if (chartData.length === 0) {
-    return <p>No sightings with a known shape{year == null ? "" : ` in ${year}`}.</p>;
+    const when = compare
+      ? ` in ${compare.from} or ${compare.to}`
+      : year == null ? "" : ` in ${year}`;
+    return <p>No sightings with a known shape{when}.</p>;
   }
 
   return (
     <div className="shape-chart">
-      <ShapeRows rows={chartData.slice(0, TOP_COUNT)} maxCount={maxCount} />
+      <Rows rows={chartData.slice(0, TOP_COUNT)} maxCount={maxCount} />
 
       {chartData.length > TOP_COUNT && (
         <>
@@ -77,7 +116,7 @@ export default function ShapeChart({ sightings = [], year }) {
             inert={!isExpanded}
           >
             <div className="shape-chart-more-inner">
-              <ShapeRows rows={chartData.slice(TOP_COUNT)} maxCount={maxCount} />
+              <Rows rows={chartData.slice(TOP_COUNT)} maxCount={maxCount} />
             </div>
           </div>
 

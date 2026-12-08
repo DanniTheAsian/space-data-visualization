@@ -91,6 +91,7 @@ export default function App() {
       <div className="right">
         <SidePanel
           sightings={panelSightings}
+          allSightings={sightings}
           selectedState={selectedState}
           onClearState={clearState}
           year={selectedYear}

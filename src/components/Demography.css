@@ -1,0 +1,114 @@
+.demography {
+  color: var(--color-text);
+}
+
+.demography section {
+  margin-top: 24px;
+}
+
+.demography-intro {
+  font-size: 12px;
+}
+
+.demography-note {
+  margin: 0 0 12px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* Key figures: two cards per row */
+.demography-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demography-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-card);
+}
+
+.demography-stat-label {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.demography-stat-value {
+  font-size: 22px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Education bars: name | bar | percent (same look as the shape chart) */
+.demography-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.demography-bar-row {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+}
+
+.demography-bar-name {
+  overflow-wrap: anywhere;
+}
+
+.demography-bar {
+  height: 14px;
+  min-width: 2px;
+  background: var(--color-primary);
+  border-radius: 0 4px 4px 0;
+}
+
+.demography-bar.is-highest {
+  box-sizing: border-box;
+  border: 1px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+.demography-bar-row:hover .demography-bar {
+  filter: brightness(1.2);
+}
+
+.demography-bar-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.demography-chart {
+  width: 100%;
+  height: 260px;
+}
+
+.demography-tooltip {
+  padding: 8px 10px;
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.demography-no-data {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 12px;
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.demography-no-data.is-chart {
+  box-sizing: border-box;
+  height: 260px;
+}

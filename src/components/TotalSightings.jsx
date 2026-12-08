@@ -1,14 +1,56 @@
 import { useMemo } from "react";
 
+import { FROM_COLOR, TO_COLOR, changeArrow, countChange } from "../lib/compare";
 import { FIRST_YEAR, LAST_YEAR, filterByPeriod } from "../lib/period";
 import "./TotalSightings.css";
 
+function CompareTotals({ sightings, compare }) {
+  const totals = useMemo(
+    () => ({
+      from: filterByPeriod(sightings, compare.from).length,
+      to: filterByPeriod(sightings, compare.to).length,
+    }),
+    [sightings, compare.from, compare.to]
+  );
+
+  return (
+    <div className="total-sightings">
+      <span className="total-sightings-label">Total sightings</span>
+      <div className="total-sightings-compare">
+        <div>
+          <span className="total-sightings-year" style={{ color: FROM_COLOR }}>
+            {compare.from}
+          </span>
+          <strong className="total-sightings-value">
+            {totals.from.toLocaleString("en-US")}
+          </strong>
+        </div>
+        <div>
+          <span className="total-sightings-year" style={{ color: TO_COLOR }}>
+            {compare.to}
+          </span>
+          <strong className="total-sightings-value">
+            {totals.to.toLocaleString("en-US")}
+          </strong>
+        </div>
+      </div>
+      <span className="total-sightings-change">
+        {changeArrow(totals.from, totals.to)}
+        {countChange(totals.from, totals.to)}
+      </span>
+    </div>
+  );
+}
+
 // Number of sightings in the given year, or in the whole period if year is null.
-export default function TotalSightings({ sightings = [], year = null }) {
+// With compare = { from, to } it shows both years and the change.
+export default function TotalSightings({ sightings = [], year = null, compare = null }) {
   const total = useMemo(
     () => filterByPeriod(sightings, year).length,
     [sightings, year]
   );
+
+  if (compare) return <CompareTotals sightings={sightings} compare={compare} />;
 
   return (
     <div className="total-sightings">

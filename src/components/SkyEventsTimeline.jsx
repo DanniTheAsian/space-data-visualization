@@ -1,10 +1,4 @@
-// NOT CONNECTED YET – saved for later.
-// To add it to the dashboard:
-//   1. SidePanel.jsx: import SkyEventsTimeline from "./SkyEventsTimeline";
-//      add `skyEvents: true` to DEFAULT_VIEWS and render
-//      {views.skyEvents && <SkyEventsTimeline year={year} onYearChange={onYearChange} />}
-//   2. DashboardControls.jsx: add `skyEvents: false` to DEFAULT_DASHBOARD_CONTROLS.views
-//      and ["skyEvents", "Sky events timeline"] to VIEW_OPTIONS.
+// Shown in the Events tab (Event.jsx).
 // Events live in src/data/skyEvents.json.
 
 import { useState } from "react";

@@ -1,10 +1,12 @@
 
+import { FROM_COLOR, TO_COLOR } from "../lib/compare";
 import { LAST_YEAR } from "../lib/period";
 import { COLORS } from "../theme";
 import { useMemo } from "react";
 import {
   Area,
   AreaChart,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -58,6 +60,13 @@ function countByMonth(sightings, year) {
   return data;
 }
 
+// Two years month by month: [{ month, from, to }]
+function compareByMonth(sightings, compare) {
+  const from = countByMonth(sightings, compare.from);
+  const to = countByMonth(sightings, compare.to);
+  return from.map(({ month, count }, i) => ({ month, from: count, to: to[i].count }));
+}
+
 // UFO icon at the end of the graph
 function UfoDot({ cx, cy, index, lastIndex }) {
   if (index !== lastIndex) {
@@ -78,18 +87,20 @@ function UfoDot({ cx, cy, index, lastIndex }) {
 }
 
 // Shows months when a year is given, otherwise all years.
+// With compare = { from, to } both years are shown month by month.
 export default function ObservationChart({
   year,
+  compare = null,
   onYearChange,
   sightings = [],
 }) {
-  const showMonths = year != null;
+  const showMonths = year != null || compare != null;
 
   // Recalculate only when the sightings data or year changes
-  const data = useMemo(
-    () => (showMonths ? countByMonth(sightings, year) : countByYear(sightings)),
-    [sightings, year, showMonths]
-  );
+  const data = useMemo(() => {
+    if (compare) return compareByMonth(sightings, compare);
+    return year != null ? countByMonth(sightings, year) : countByYear(sightings);
+  }, [sightings, year, compare]);
 
   // Select a year when the yearly graph is clicked
   function handleClick(state) {
@@ -150,10 +161,33 @@ export default function ObservationChart({
             labelStyle={{ color: COLORS.text, fontWeight: 600 }}
             itemStyle={{ color: COLORS.text }}
             labelFormatter={(value) =>
-              showMonths ? `${value} ${year}` : `År ${value}`
+              compare ? value : showMonths ? `${value} ${year}` : `År ${value}`
             }
           />
 
+          {compare ? (
+            <>
+              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Area
+                type="monotone"
+                dataKey="from"
+                name={String(compare.from)}
+                stroke={FROM_COLOR}
+                fill={FROM_COLOR}
+                fillOpacity={0.15}
+                isAnimationActive={false}
+              />
+              <Area
+                type="monotone"
+                dataKey="to"
+                name={String(compare.to)}
+                stroke={TO_COLOR}
+                fill={TO_COLOR}
+                fillOpacity={0.15}
+                isAnimationActive={false}
+              />
+            </>
+          ) : (
           <Area
             type="monotone"
             dataKey="count"
@@ -168,6 +202,7 @@ export default function ObservationChart({
             }
             activeDot={{ r: 5 }}
           />
+          )}
         </AreaChart>
       </ResponsiveContainer>
     </div>

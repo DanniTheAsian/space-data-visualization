@@ -19,3 +19,29 @@
   font-size: 28px;
   line-height: 1.1;
 }
+
+/* Compare: two years side by side, change below */
+.total-sightings-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.total-sightings-compare > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.total-sightings-year {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Shared by every compare view. Neutral colour: more sightings is not "better". */
+.total-sightings-change,
+.compare-change {
+  color: var(--color-text-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}

@@ -104,3 +104,18 @@
     transition: none;
   }
 }
+
+/* Compare: two thin bars per shape, and "12 → 30" needs more room */
+.shape-chart-row.is-compare {
+  grid-template-columns: 18px 68px minmax(0, 1fr) 76px;
+}
+
+.shape-chart-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shape-chart-row.is-compare .shape-chart-bar {
+  height: 7px;
+}

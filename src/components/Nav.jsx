@@ -3,7 +3,8 @@ import "./Nav.css";
 const TABS = [
   { id: "overview", label: "Overview" },
   { id: "geography", label: "Geography" },
-  { id: "history-and-culture", label: "History & Culture" },
+  { id: "events", label: "Events" },
+  { id: "demography", label: "Demography" },
 ];
 
 export default function Nav({ activeTab, onTabChange }) {

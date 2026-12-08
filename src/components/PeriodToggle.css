@@ -32,3 +32,16 @@
 .period-toggle button:focus-visible {
   outline: 2px solid var(--color-primary-text);
 }
+
+/* Compare overrides All / Year, so the toggle is dimmed meanwhile */
+.period-toggle.is-disabled {
+  opacity: 0.45;
+}
+
+.period-toggle button:disabled {
+  cursor: not-allowed;
+}
+
+.period-toggle button:disabled:hover {
+  background: transparent;
+}

@@ -45,15 +45,17 @@
   margin-top: 10px;
 }
 
+/* Gradient colour is set inline, per year when comparing */
+.activity-heatmap-scales {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .activity-heatmap-scale {
   width: 100px;
   height: 8px;
   border-radius: 4px;
-  background: linear-gradient(
-    to right,
-    var(--color-card),
-    var(--color-accent)
-  );
 }
 
 /* Compare: one titled grid per year */

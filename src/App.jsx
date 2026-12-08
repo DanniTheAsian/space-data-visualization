@@ -93,6 +93,7 @@ export default function App() {
           sightings={panelSightings}
           allSightings={sightings}
           selectedState={selectedState}
+          onStateSelect={handleStateSelect}
           onClearState={clearState}
           year={selectedYear}
           onYearChange={handleYearChange}

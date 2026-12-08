@@ -1,0 +1,168 @@
+.geography {
+  color: var(--color-text);
+}
+
+.geography-intro {
+  font-size: 12px;
+}
+
+.geography-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+/* Rank | state | bar | count. The whole row is a button that selects the state. */
+.geography-row {
+  display: grid;
+  grid-template-columns: 22px 110px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.geography-row:hover {
+  background: var(--color-hover);
+}
+
+.geography-row:focus-visible {
+  outline: 2px solid var(--color-primary-text);
+}
+
+.geography-row.is-selected {
+  border-color: var(--color-primary-light);
+  background: var(--color-raised);
+}
+
+.geography-rank {
+  color: var(--color-text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.geography-name {
+  overflow-wrap: anywhere;
+}
+
+/* Same look as the shape chart */
+.geography-bar {
+  display: block;
+  height: 14px;
+  min-width: 2px;
+  background: var(--color-primary);
+  border-radius: 0 4px 4px 0;
+}
+
+.geography-bar.is-highest {
+  box-sizing: border-box;
+  border: 1px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+.geography-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Animates from zero to the natural height of the rows */
+.geography-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 350ms ease,
+    opacity 350ms ease;
+}
+
+.geography-more.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.geography-more-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.geography-more-inner .geography-rows {
+  padding-top: 4px;
+}
+
+.geography-toggle {
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-raised);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.geography-toggle:hover {
+  background: var(--color-hover);
+}
+
+.geography-toggle:focus-visible {
+  outline: 2px solid var(--color-primary-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geography-more {
+    transition: none;
+  }
+}
+
+/* Total / Per 100,000 switch, small version of the period toggle */
+.geography-metric {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: 12px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+}
+
+.geography-metric button {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-soft);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.geography-metric button:hover {
+  background: var(--color-hover);
+}
+
+.geography-metric button[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.geography-metric button:focus-visible {
+  outline: 2px solid var(--color-primary-text);
+}
+
+.geography-note {
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+}

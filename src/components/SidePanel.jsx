@@ -2,22 +2,21 @@ import { useState } from "react";
 
 import { FIRST_YEAR } from "../lib/period";
 
-import ObservationChart from "./Chart";
 import CompareToggle from "./CompareToggle";
 import Demography from "./Demography";
-import Header from "./Header";
-import HistoricalTimeline from "./HistoricalTimeline";
 import Events from "./Event";
+import Geography from "./Geography";
+import Header from "./Header";
 import Nav from "./Nav";
 import Overview from "./OverviewSidepanel";
 import PeriodToggle from "./PeriodToggle";
-import ShapeChart from "./ShapeChart";
 
 export default function SidePanel({
   sightings,
   allSightings,
   year,
   selectedState = null,
+  onStateSelect,
   onClearState,
   onYearChange,
 }) {
@@ -29,8 +28,8 @@ export default function SidePanel({
 
   // null means all years
   const periodYear = period === "year" ? year : null;
-  // The Demography tab has no compare mode
-  const canCompare = activeTab !== "demography";
+  // Only the Overview tab has a compare mode
+  const canCompare = activeTab === "overview";
   const comparing = isComparing && canCompare;
   // { from, to } when comparing, otherwise null
   const compare = comparing ? compareYears : null;
@@ -96,7 +95,7 @@ export default function SidePanel({
           />
         ) : activeTab === "events" ? (
           <Events
-            year={compare?.to ?? year}
+            year={year}
             onYearChange={handleYearChange}
           />
         ) : activeTab === "demography" ? (
@@ -106,27 +105,12 @@ export default function SidePanel({
             year={periodYear}
           />
         ) : (
-          <>
-            <p>
-              Click on a UFO marker on the map to explore
-              the witness report.
-            </p>
-
-            <ObservationChart
-              sightings={sightings}
-              year={periodYear}
-              compare={compare}
-              onYearChange={handleYearChange}
-            />
-
-            <ShapeChart
-              year={periodYear}
-              compare={compare}
-              sightings={sightings}
-            />
-
-            <HistoricalTimeline year={compare?.to ?? year} />
-          </>
+          <Geography
+            allSightings={allSightings}
+            year={periodYear}
+            selectedState={selectedState}
+            onStateSelect={onStateSelect}
+          />
         )}
       </div>
     </div>

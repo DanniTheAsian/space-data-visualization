@@ -20,7 +20,7 @@ import {
   useDemographyData,
 } from "../lib/demography";
 import { LAST_YEAR, filterByPeriod } from "../lib/period";
-import { STATES, countByState } from "../lib/stateCounts";
+import { US_STATES, countByState } from "../lib/stateCounts";
 import { populationFor } from "../lib/statePopulation";
 import { COLORS } from "../theme";
 import "./Demography.css";
@@ -50,7 +50,7 @@ function ratesByState(allSightings, year) {
   const counts = countByState(filterByPeriod(allSightings, year));
   const rates = new Map();
 
-  for (const { id } of STATES.features) {
+  for (const { id } of US_STATES.features) {
     const pop = populationFor(id, year);
     if (!pop) continue;
     const count = counts.get(id) ?? 0;
@@ -63,7 +63,7 @@ function ratesByState(allSightings, year) {
 // One point per state with both education and sightings data, always in map order
 function scatterPoints(populationRows, rates, year) {
   const points = [];
-  for (const feature of STATES.features) {
+  for (const feature of US_STATES.features) {
     const rate = rates.get(feature.id);
     const stats = populationSummary(populationRows, feature.properties.name, year);
     if (!rate || !stats) continue;
@@ -94,14 +94,13 @@ function scatterDomains(populationRows, allSightings, years) {
   };
 }
 
-// Sightings per 100k for one state, or for all states together (Puerto Rico left out)
+// Sightings per 100k for one state, or for the 50 states together
 function areaRate(rates, stateId) {
   if (stateId) return rates.get(stateId)?.rate ?? null;
 
   let count = 0;
   let population = 0;
-  for (const [id, entry] of rates) {
-    if (id === "72") continue;
+  for (const entry of rates.values()) {
     count += entry.count;
     population += entry.population;
   }
@@ -124,7 +123,7 @@ function yearView(data, allSightings, stateName, stateId, year) {
   };
 }
 
-// Dot for one state; the selected state is larger and orange
+// Dot for one state; the selected state is larger and purple
 function StateDot({ cx, cy, payload, selectedId }) {
   const isSelected = payload.id === selectedId;
   return (
@@ -132,7 +131,7 @@ function StateDot({ cx, cy, payload, selectedId }) {
       cx={cx}
       cy={cy}
       r={isSelected ? 7 : 4}
-      fill={isSelected ? COLORS.highlight : COLORS.accent}
+      fill={isSelected ? COLORS.primaryLight : COLORS.accent}
       fillOpacity={isSelected ? 1 : 0.7}
       stroke={isSelected ? COLORS.text : "none"}
       strokeWidth={1.5}
@@ -379,7 +378,7 @@ export default function Demography({ allSightings = [], selectedState = null, ye
                   type="monotone"
                   dataKey="state"
                   name={stateName}
-                  stroke={COLORS.highlight}
+                  stroke={COLORS.accent}
                   dot={{ r: 2 }}
                 />
               )}

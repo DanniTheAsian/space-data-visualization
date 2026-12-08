@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 
+// DC and Puerto Rico are not states, so they are left out of the US totals
+import { EXCLUDED_NAMES } from "./stateCounts";
+
 // Education data for people aged 25+ (Census ACS), one row per state and year.
 const FILES = {
   population: "/processed_data/population25.json",
   education: "/processed_data/education25.json",
 };
-
-// Not on the sightings map, so it is left out of the US totals
-const EXCLUDED_FROM_US = "Puerto Rico";
 
 // Lowest to highest, so the bars read as a ladder
 export const EDUCATION_LEVELS = [
@@ -84,7 +84,7 @@ export function populationSummary(rows, stateName, year) {
   let highSchool = 0;
   let bachelor = 0;
   for (const row of yearRows) {
-    if (row.state === EXCLUDED_FROM_US) continue;
+    if (EXCLUDED_NAMES.has(row.state)) continue;
     population25 += row.population25_estimate;
     highSchool += row.high_school_or_higher_count;
     bachelor += row.bachelor_or_higher_count;
@@ -104,7 +104,7 @@ export function educationBreakdown(educationRows, populationRows, stateName, yea
 
   for (const row of educationRows) {
     if (row.year !== year || !totals.has(row.education)) continue;
-    if (stateName ? row.state !== stateName : row.state === EXCLUDED_FROM_US) continue;
+    if (stateName ? row.state !== stateName : EXCLUDED_NAMES.has(row.state)) continue;
     totals.set(row.education, totals.get(row.education) + row.education_estimate);
   }
 

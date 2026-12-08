@@ -27,11 +27,15 @@ function countByDayAndHour(sightings) {
   return counts;
 }
 
-function cellColor(count, max) {
+const DEFAULT_COLOR = "var(--color-accent)";
+// First compared year purple, second cyan, as in the other charts
+const COMPARE_COLORS = [FROM_COLOR, TO_COLOR];
+
+function cellColor(count, max, color = DEFAULT_COLOR) {
   if (count === 0) return "var(--color-card)";
   // Start at 8% so a single sighting differs from none
   const percent = 8 + (count / max) * 92;
-  return `color-mix(in srgb, var(--color-accent) ${percent}%, var(--color-card))`;
+  return `color-mix(in srgb, ${color} ${percent}%, var(--color-card))`;
 }
 
 function cellText({ day, hour, count }) {
@@ -51,7 +55,7 @@ function findPeak(counts) {
 }
 
 // Weekday × hour grid. max sets the colour scale, so two grids can share it.
-function HeatmapGrid({ counts, max, label, onHover }) {
+function HeatmapGrid({ counts, max, label, onHover, color = DEFAULT_COLOR }) {
   return (
     <div
       className="activity-heatmap-grid"
@@ -67,7 +71,7 @@ function HeatmapGrid({ counts, max, label, onHover }) {
             <div
               key={hour}
               className="activity-heatmap-cell"
-              style={{ backgroundColor: cellColor(count, max) }}
+              style={{ backgroundColor: cellColor(count, max, color) }}
               onMouseEnter={() => onHover({ day, hour })}
             />
           ))}
@@ -92,11 +96,20 @@ function HeatmapGrid({ counts, max, label, onHover }) {
   );
 }
 
-function Legend({ max }) {
+// One scale bar per colour; compare shows both years' colours on the same scale.
+function Legend({ max, colors = [DEFAULT_COLOR] }) {
   return (
     <div className="activity-heatmap-legend" aria-hidden="true">
       <span>0</span>
-      <div className="activity-heatmap-scale" />
+      <div className="activity-heatmap-scales">
+        {colors.map((color) => (
+          <div
+            key={color}
+            className="activity-heatmap-scale"
+            style={{ background: `linear-gradient(to right, var(--color-card), ${color})` }}
+          />
+        ))}
+      </div>
       <span>{max.toLocaleString("en-US")}</span>
     </div>
   );
@@ -132,17 +145,18 @@ function CompareHeatmaps({ sightings, compare }) {
 
       {years.map(({ year, counts, peak }, i) => (
         <div className="activity-heatmap-year" key={i}>
-          <h3 style={{ color: i === 0 ? FROM_COLOR : TO_COLOR }}>{year}</h3>
+          <h3 style={{ color: COMPARE_COLORS[i] }}>{year}</h3>
           <HeatmapGrid
             counts={counts}
             max={max}
+            color={COMPARE_COLORS[i]}
             label={`Sightings by weekday and hour in ${year}. Peak: ${cellText(peak)}`}
             onHover={setHovered}
           />
         </div>
       ))}
 
-      <Legend max={max} />
+      <Legend max={max} colors={COMPARE_COLORS} />
     </div>
   );
 }

@@ -4,6 +4,17 @@ import statesTopo from "us-atlas/states-10m.json";
 // US state borders as GeoJSON (coordinates in [lng, lat], id = FIPS code)
 export const STATES = feature(statesTopo, statesTopo.objects.states);
 
+// District of Columbia (11) and Puerto Rico (72) are not states, so the map and
+// the side panel leave them out. Sightings there are still counted to them, not to a state.
+export const EXCLUDED_IDS = new Set(["11", "72"]);
+export const EXCLUDED_NAMES = new Set(["District of Columbia", "Puerto Rico"]);
+
+// Only the 50 states
+export const US_STATES = {
+  ...STATES,
+  features: STATES.features.filter((f) => !EXCLUDED_IDS.has(f.id)),
+};
+
 // Polygons + bounding box per state, so each point is only tested against a few states
 const STATE_SHAPES = STATES.features.map((f) => {
   const polygons =

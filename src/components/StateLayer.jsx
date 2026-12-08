@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import { useMap } from "react-leaflet";
 import { COLORS } from "../theme";
-import { STATES, countByState } from "../lib/stateCounts";
+import { STATES, US_STATES, countByState } from "../lib/stateCounts";
 import { per100k, rateColor, stateSummary } from "../lib/statePopulation";
 
 // Own pane above the heatmap (overlayPane 400) but below the markers (markerPane 600),
@@ -51,7 +51,8 @@ export default function StateLayer({
       return id === selectedId ? SELECTED_BORDER : BORDER;
     }
 
-    const layer = L.geoJSON(STATES, {
+    // Only the 50 states can be hovered and selected (no DC or Puerto Rico)
+    const layer = L.geoJSON(US_STATES, {
       pane: STATE_PANE,
       style: (f) => {
         const rate = per100k(counts.get(f.id) ?? 0, f.id, year);

@@ -3,6 +3,7 @@ import { useId, useMemo, useState } from "react";
 import { FIRST_YEAR, LAST_YEAR, filterByPeriod } from "../lib/period";
 import { US_STATES, countByState } from "../lib/stateCounts";
 import { populationFor } from "../lib/statePopulation";
+import SettlementChart from "./SettlementChart";
 import "./Geography.css";
 
 const TOP_COUNT = 10;
@@ -198,6 +199,8 @@ export default function Geography({
           Census estimates cover 2000–2023; other years use the nearest year.
         </p>
       )}
+
+      <SettlementChart allSightings={allSightings} year={year} selectedState={selectedState} />
     </div>
   );
 }

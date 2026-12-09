@@ -15,7 +15,7 @@ const SELECTED_BORDER = { color: COLORS.accent, weight: 3, opacity: 1 };
 
 // Bounds of a state. Alaska's islands cross the 180° meridian, so points with a
 // positive longitude are skipped; otherwise its bounds would span the whole world.
-function stateBounds(id) {
+export function stateBounds(id) {
   const state = STATES.features.find((f) => f.id === id);
   if (!state) return null;
 

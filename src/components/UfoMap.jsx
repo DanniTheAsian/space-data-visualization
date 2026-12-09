@@ -13,12 +13,19 @@ import {
 } from "react-leaflet";
 import { createClusterWorkerClient } from "./clusterWorkerClient";
 import { shapeIconUrl, shapeSvgs } from "../lib/shapeIcons";
+import { US_STATES } from "../lib/stateCounts";
+import { buildStateIdByName } from "../lib/resolveState";
 import HeatmapLayer from "./HeatmapLayer";
 import LocationSearch from "./LocationSearch";
 import SightingWindow from "./SightingWindow";
 import CoincidentSightingsBrowser from "./CoincidentSightingsBrowser";
 import "./SightingPopup.css";
-import StateLayer from "./StateLayer";
+import StateLayer, { stateBounds } from "./StateLayer";
+
+// Static for the lifetime of the module -- US_STATES never changes at
+// runtime, so this lookup (searched-state name -> Danni's FIPS state id)
+// only needs to be built once, not per render.
+const STATE_ID_BY_NAME = buildStateIdByName(US_STATES.features);
 
 // Map boundaries
 const USA_BOUNDS = [
@@ -533,7 +540,13 @@ export default function UfoMap({
         onDeselect={onStateClear}
       />
 
-      <LocationSearch onLocationSelected={() => onSelect?.(null)} />
+      <LocationSearch
+        onLocationSelected={() => onSelect?.(null)}
+        selectedState={selectedState}
+        stateIdByName={STATE_ID_BY_NAME}
+        getStateBounds={stateBounds}
+        onStateSelect={onStateSelect}
+      />
 
       {/* The heatmap replaces the markers so the density is readable */}
       {showHeatmap ? (

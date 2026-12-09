@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import { useMap } from "react-leaflet";
+import { decideStateSearchAction } from "../lib/resolveState";
 import "./LocationSearch.css";
 
 // Search happens entirely in the browser over the compact local index.
@@ -38,7 +39,13 @@ function rank(entry, query) {
   return score;
 }
 
-export default function LocationSearch({ onLocationSelected }) {
+export default function LocationSearch({
+  onLocationSelected,
+  selectedState = null,
+  stateIdByName = null,
+  getStateBounds = null,
+  onStateSelect = null,
+}) {
   const map = useMap();
   const wrapperRef = useRef(null);
   const inputRef = useRef(null);
@@ -110,13 +117,43 @@ export default function LocationSearch({ onLocationSelected }) {
     map.closePopup();
     onLocationSelected?.(entry);
 
-    if (entry.type === "state" && Array.isArray(entry.bounds)) {
-      map.fitBounds(entry.bounds, {
-        padding: [35, 35],
-        maxZoom: entry.abbr === "DC" ? 10 : 8,
-        animate: true,
-        duration: 0.65,
-      });
+    if (entry.type === "state") {
+      const decision = stateIdByName
+        ? decideStateSearchAction(entry, selectedState, stateIdByName)
+        : { action: "fallback", stateId: null };
+      let handled = false;
+
+      if (decision.action === "select" && onStateSelect) {
+        // Hand off entirely to Danni's state-selection system: StateLayer's
+        // own effect flies to the exact GeoJSON bounds and draws the
+        // highlighted border, identical to clicking the state directly.
+        onStateSelect({ id: decision.stateId, name: entry.name });
+        handled = true;
+      } else if (decision.action === "renavigate" && getStateBounds) {
+        // Already selected -- search is idempotent, not a toggle, so this
+        // re-navigates without deselecting. selectedState isn't changing,
+        // so StateLayer's own effect won't re-run; fly there directly,
+        // matching its own padding/duration for a consistent feel.
+        const bounds = getStateBounds(decision.stateId);
+        if (bounds) {
+          map.flyToBounds(bounds, { padding: [40, 40], duration: 0.8 });
+          handled = true;
+        }
+      }
+
+      if (!handled && Array.isArray(entry.bounds)) {
+        // No resolvable/selectable state (e.g. Washington DC, which
+        // Danni's StateLayer excludes entirely), or the state-selection
+        // props weren't supplied, or bounds couldn't be computed above --
+        // fall back to plain Census-bounds navigation, same as before this
+        // integration existed.
+        map.fitBounds(entry.bounds, {
+          padding: [35, 35],
+          maxZoom: entry.abbr === "DC" ? 10 : 8,
+          animate: true,
+          duration: 0.65,
+        });
+      }
     } else {
       map.flyTo([lat, lng], 10, { animate: true, duration: 0.65 });
     }

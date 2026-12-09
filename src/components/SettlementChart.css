@@ -1,0 +1,76 @@
+.settlement-chart {
+  width: 100%;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.settlement-chart h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.settlement-chart-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Label | bar | count -- same shape as the shape chart, no icon column */
+.settlement-chart-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 10px;
+}
+
+.settlement-chart-name {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.settlement-chart-info {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  cursor: help;
+  vertical-align: middle;
+}
+
+.settlement-chart-info:hover,
+.settlement-chart-info:focus-visible {
+  color: var(--color-accent);
+  outline: none;
+}
+
+.settlement-chart-bar {
+  height: 14px;
+  min-width: 2px;
+  background: var(--color-primary);
+  border-radius: 0 4px 4px 0;
+}
+
+.settlement-chart-bar.is-highest {
+  /* Same look as the shape chart / state ranking / map clusters */
+  box-sizing: border-box;
+  border: 1px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+.settlement-chart-row:hover .settlement-chart-bar {
+  filter: brightness(1.2);
+}
+
+.settlement-chart-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.settlement-chart-note {
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+}

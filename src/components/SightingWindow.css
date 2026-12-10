@@ -12,7 +12,7 @@
 .sighting-modal {
   background: #1b2030;
   color: #e8ebf3;
-  max-height: 70vh;
+  max-height: min(70vh, var(--popup-max-h, 70vh));
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-gutter: stable;
@@ -129,4 +129,30 @@
   color: #c3ccde;
   font-size: 13px;
   line-height: 1.55;
+}
+
+/* Popup opened beside or below its point (see useSmartPopupPlacement in
+   UfoMap.jsx): drop the 20px tip margin Leaflet reserves below the box and
+   move the tip to the side facing the point. */
+.ufo-leaflet-popup.ufo-popup--left,
+.ufo-leaflet-popup.ufo-popup--right,
+.ufo-leaflet-popup.ufo-popup--bottom {
+  margin-bottom: 0;
+}
+.ufo-leaflet-popup.ufo-popup--right .leaflet-popup-tip-container {
+  top: 50%;
+  left: -30px;
+  margin: -10px 0 0;
+  transform: rotate(90deg);
+}
+.ufo-leaflet-popup.ufo-popup--left .leaflet-popup-tip-container {
+  top: 50%;
+  left: calc(100% - 10px);
+  margin: -10px 0 0;
+  transform: rotate(-90deg);
+}
+.ufo-leaflet-popup.ufo-popup--bottom .leaflet-popup-tip-container {
+  top: -20px;
+  margin-top: 1px;
+  transform: rotate(180deg);
 }

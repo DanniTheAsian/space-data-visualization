@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "year": 1957,
+  "launches": [
+    {
+      "id": "e3df2ecd-c239-472f-95e4-2b89b4f75800",
+      "title": "Sputnik 8K74PS · Sputnik 1",
+      "launchedUtc": "1957-10-04T19:28:34Z",
+      "status": "Launch Successful",
+      "location": "1/5, Baikonur Cosmodrome, Republic of Kazakhstan",
+      "padLat": 45.92,
+      "padLng": 63.342,
+      "provider": "Soviet Space Program",
+      "source": "Launch Library 2 (The Space Devs)",
+      "sourceUrl": "https://ll.thespacedevs.com/2.2.0/launch/e3df2ecd-c239-472f-95e4-2b89b4f75800/"
+    },
+    {
+      "id": "f8c9f344-a6df-4f30-873a-90fe3a7840b3",
+      "title": "Sputnik 8K74PS · Sputnik 2",
+      "launchedUtc": "1957-11-03T02:30:00Z",
+      "status": "Launch Successful",
+      "location": "1/5, Baikonur Cosmodrome, Republic of Kazakhstan",
+      "padLat": 45.92,
+      "padLng": 63.342,
+      "provider": "Soviet Space Program",
+      "source": "Launch Library 2 (The Space Devs)",
+      "sourceUrl": "https://ll.thespacedevs.com/2.2.0/launch/f8c9f344-a6df-4f30-873a-90fe3a7840b3/"
+    },
+    {
+      "id": "535c1a09-97c8-4f96-bb64-6336d4bcb1fb",
+      "title": "Vanguard · Vanguard",
+      "launchedUtc": "1957-12-06T16:44:35Z",
+      "status": "Launch Failure",
+      "location": "Launch Complex 18A, Cape Canaveral SFS, FL, USA",
+      "padLat": 28.4493,
+      "padLng": -80.564494,
+      "provider": "US Navy",
+      "source": "Launch Library 2 (The Space Devs)",
+      "sourceUrl": "https://ll.thespacedevs.com/2.2.0/launch/535c1a09-97c8-4f96-bb64-6336d4bcb1fb/"
+    }
+  ]
+}

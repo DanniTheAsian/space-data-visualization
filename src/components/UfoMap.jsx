@@ -121,16 +121,190 @@ function getView(map) {
   };
 }
 
-// Popups open upward from the marker, so a bigger margin is needed above it
-// than to the sides/below. Only pan the map when the point would land outside
-// this comfortable zone -- a click well within view should never move it.
-const POPUP_VIEW_MARGINS = { left: 160, right: 160, top: 300, bottom: 40 };
+// Breathing room kept between an open popup and the map edges / controls on
+// top of the map. The map only pans when the popup would not fit inside this,
+// so a click well within view never moves it.
+const POPUP_PAN_PADDING = L.point(24, 24);
+// Space the popup needs beyond its content: tip, wrapper padding, marker
+// offset and the pan padding above/below.
+const POPUP_CHROME_HEIGHT = 110;
 
-function isComfortablyInView(map, lat, lng, margins = POPUP_VIEW_MARGINS) {
-  const point = map.latLngToContainerPoint([lat, lng]);
+// Caps the popup's scrollable content to the map's height (not the window's),
+// so a popup on a short map is never taller than the map itself.
+function usePopupMaxHeight(map) {
+  useEffect(() => {
+    const container = map.getContainer();
+    const apply = () => {
+      const maxH = Math.max(160, map.getSize().y - POPUP_CHROME_HEIGHT);
+      container.style.setProperty("--popup-max-h", `${maxH}px`);
+    };
+    apply();
+    map.on("resize", apply);
+    return () => map.off("resize", apply);
+  }, [map]);
+}
+
+// Distance from the point to the popup's edge when it opens beside/below it:
+// half the marker icon plus room for the tip.
+const POPUP_SIDE_GAP = ICON_SIZE / 2 + 12;
+const PLACEMENTS = ["top", "right", "left", "bottom"];
+
+// Popup offset (relative to the point) for each placement. Leaflet anchors a
+// popup by its bottom-centre, so `y` is where its bottom edge lands and `x`
+// shifts its centre. The `--side`/`--bottom` classes drop Leaflet's 20px
+// tip margin, so the sizes below are the popup box itself.
+function placementOffset(placement, w, h) {
+  switch (placement) {
+    case "right": return L.point(w / 2 + POPUP_SIDE_GAP, h / 2);
+    case "left": return L.point(-(w / 2 + POPUP_SIDE_GAP), h / 2);
+    case "bottom": return L.point(0, h + POPUP_SIDE_GAP);
+    default: return L.point(0, 7 - ICON_SIZE / 2);
+  }
+}
+
+// Controls that sit on top of the map and must never cover the popup.
+const MAP_OVERLAY_SELECTORS = [
+  ".us-location-search-input-wrap",
+  ".leaflet-control-zoom",
+];
+
+// Rectangles (map container coordinates, padding included) of the controls
+// floating over the map, e.g. the location search field.
+function getMapObstacles(map) {
+  const container = map.getContainer();
+  const base = container.getBoundingClientRect();
+  const pad = POPUP_PAN_PADDING;
+  const obstacles = [];
+  for (const selector of MAP_OVERLAY_SELECTORS) {
+    const el = container.querySelector(selector);
+    const r = el?.getBoundingClientRect();
+    if (!r || r.width === 0 || r.height === 0) continue;
+    obstacles.push({
+      left: r.left - base.left - pad.x,
+      top: r.top - base.top - pad.y,
+      right: r.right - base.left + pad.x,
+      bottom: r.bottom - base.top + pad.y,
+    });
+  }
+  return obstacles;
+}
+
+// Pixels the box would have to move to get clear of the obstacle (0 if they
+// don't overlap).
+function obstacleOverlap(box, o) {
+  const x = Math.min(box.left + box.w, o.right) - Math.max(box.left, o.left);
+  const y = Math.min(box.top + box.h, o.bottom) - Math.max(box.top, o.top);
+  return x > 0 && y > 0 ? Math.min(x, y) : 0;
+}
+
+// Where the popup box (without its tip) lands, in map container coordinates,
+// when it opens on this side of the point. Mirrors placementOffset.
+function placementRect(placement, point, w, h) {
+  const topGap = 20 - (7 - ICON_SIZE / 2); // tip margin minus top offset
+  if (placement === "top") return { left: point.x - w / 2, top: point.y - topGap - h, w, h };
+  if (placement === "bottom") return { left: point.x - w / 2, top: point.y + POPUP_SIDE_GAP, w, h };
+  if (placement === "right") return { left: point.x + POPUP_SIDE_GAP, top: point.y - h / 2, w, h };
+  return { left: point.x - POPUP_SIDE_GAP - w, top: point.y - h / 2, w, h };
+}
+
+// How much of the popup would be cut off (in px) by the map edges, padding
+// included, or hidden under a control, if it opened on this side of the point.
+function placementOverflow(placement, point, size, w, h, obstacles) {
+  const pad = POPUP_PAN_PADDING;
+  const box = placementRect(placement, point, w, h);
+  const over = (a, b) => Math.max(0, b - a);
+  let overflow = over(box.left, pad.x) + over(size.x - pad.x, box.left + w) +
+    over(box.top, pad.y) + over(size.y - pad.y, box.top + h);
+  for (const o of obstacles) overflow += obstacleOverlap(box, o);
+  return overflow;
+}
+
+function choosePlacement(map, latlng, w, h, current, obstacles) {
+  const point = map.latLngToContainerPoint(latlng);
   const size = map.getSize();
-  return point.x >= margins.left && point.x <= size.x - margins.right &&
-    point.y >= margins.top && point.y <= size.y - margins.bottom;
+  // Keep the current side while it still fits, so a popup doesn't jump around
+  // when its content grows.
+  if (current && placementOverflow(current, point, size, w, h, obstacles) === 0) return current;
+  let best = PLACEMENTS[0], bestOverflow = Infinity;
+  for (const placement of PLACEMENTS) {
+    const overflow = placementOverflow(placement, point, size, w, h, obstacles);
+    if (overflow < bestOverflow) { best = placement; bestOverflow = overflow; }
+  }
+  return best;
+}
+
+// How far to pan the map (same sign as map.panBy: positive moves the popup
+// left/up) so the box sits inside the map edges and clear of every control.
+function popupPanOffset(box, size, obstacles) {
+  const pad = POPUP_PAN_PADDING;
+  let dx = 0, dy = 0;
+  if (box.left + box.w + pad.x > size.x) dx = box.left + box.w + pad.x - size.x;
+  if (box.left - dx < pad.x) dx = box.left - pad.x;
+  if (box.top + box.h + pad.y > size.y) dy = box.top + box.h + pad.y - size.y;
+  if (box.top - dy < pad.y) dy = box.top - pad.y;
+
+  for (const o of obstacles) {
+    const moved = { ...box, left: box.left - dx, top: box.top - dy };
+    if (!obstacleOverlap(moved, o)) continue;
+    // The controls sit top-left, so slide the popup below or to the right of
+    // the control, whichever is the smaller move that still fits the map.
+    const down = moved.top - o.bottom; // negative: popup moves down
+    const right = moved.left - o.right; // negative: popup moves right
+    const downFits = moved.top + moved.h - down + pad.y <= size.y;
+    const rightFits = moved.left + moved.w - right + pad.x <= size.x;
+    const useDown = downFits && (!rightFits || -down <= -right);
+    if (useDown || !rightFits) dy += down;
+    else dx += right;
+  }
+  return L.point(dx, dy);
+}
+
+// Opens the popup on the side of the point with the most room (above, beside
+// or below), then pans the map only if it still doesn't fit. Re-runs when the
+// content resizes (e.g. sighting context loading after open), so the whole
+// popup stays on screen.
+function useSmartPopupPlacement(popupRef, map, deps) {
+  useEffect(() => {
+    const popup = popupRef.current;
+    const container = popup?.getElement?.();
+    const node = container?.querySelector(".leaflet-popup-content");
+    if (!popup || !node) return;
+    let placement = null;
+
+    const place = () => {
+      if (!popup.isOpen()) return;
+      const w = container.offsetWidth;
+      const h = container.offsetHeight;
+      const obstacles = getMapObstacles(map);
+      placement = choosePlacement(map, popup.getLatLng(), w, h, placement, obstacles);
+      for (const p of PLACEMENTS) {
+        container.classList.toggle(`ufo-popup--${p}`, p === placement);
+      }
+      popup.options.offset = placementOffset(placement, w, h);
+      // Leaflet's own autoPan stays off: it only knows the map edges, not the
+      // controls on top of the map, so the pan is worked out here instead.
+      popup.update();
+
+      const point = map.latLngToContainerPoint(popup.getLatLng());
+      const box = placementRect(placement, point, w, h);
+      const pan = popupPanOffset(box, map.getSize(), obstacles);
+      if (pan.x || pan.y) map.panBy(pan, { animate: true });
+    };
+
+    place();
+    if (typeof ResizeObserver === "undefined") return;
+    let raf = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(place);
+    });
+    observer.observe(node);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
 }
 
 function clusterIcon(count) {
@@ -244,18 +418,17 @@ function ClusteredSightings({ sightings, onSelect, nuforcById, focusRequest, dup
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
     lastHandledFocus.current = focusRequest;
     const selected = enrichSighting(source, nuforcById);
-    map.panTo([lat, lng], { animate: true, duration: 0.65 });
     setPopup({ sightingsRef: sightings, type: 'sighting', position: [lat, lng], sighting: selected });
     onSelect?.(selected);
   }, [focusRequest, sightings, map, nuforcById, onSelect]);
   const activePopup = popup?.sightingsRef === sightings ? popup : null;
+  const popupRef = useRef(null);
+  usePopupMaxHeight(map);
+  useSmartPopupPlacement(popupRef, map, [activePopup]);
 
   function openSighting(s) {
     const enriched = enrichSighting(s, nuforcById);
     onSelect?.(enriched);
-    if (!isComfortablyInView(map, enriched.lat, enriched.lng)) {
-      map.panTo([enriched.lat, enriched.lng], { animate: true, duration: 0.4 });
-    }
     setPopup({
       sightingsRef: sightings,
       type: "sighting",
@@ -272,10 +445,6 @@ function ClusteredSightings({ sightings, onSelect, nuforcById, focusRequest, dup
         duration: 0.5,
       });
       return;
-    }
-
-    if (!isComfortablyInView(map, lat, lng)) {
-      map.panTo([lat, lng], { animate: true, duration: 0.4 });
     }
 
     // Coincident sightings cannot split further: show a list instead.
@@ -366,7 +535,9 @@ function ClusteredSightings({ sightings, onSelect, nuforcById, focusRequest, dup
           className="ufo-leaflet-popup"
           maxWidth={380}
           minWidth={260}
+          ref={popupRef}
           autoPan={false}
+          keepInView={false}
           eventHandlers={{
             remove: () =>
               setPopup((current) =>

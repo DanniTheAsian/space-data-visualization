@@ -1,0 +1,1 @@
+{"schemaVersion":1,"year":1922,"description":"Approximate solar altitude from report local time and coordinates; does not describe weather or prove visibility","method":"NOAA/Meeus approximate solar position + geographic IANA time zone (timezonefinder)","byId":{}}

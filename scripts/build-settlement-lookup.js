@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Builds the compact `public/data/sighting-context/settlement-by-id.json`
-// lookup consumed by SettlementChart.jsx, from the existing per-year GHS-SMOD
-// settlement classification files, joined strictly by observation id against
+// Builds the compact `public/data/sighting-context/settlement3-by-id.json`
+// lookup consumed by SettlementChart.jsx, from the per-year three-category GHS-SMOD
+// settlement files (scripts/build-settlement-3tier.py), joined strictly by observation id against
 // whatever is actually in the live map dataset -- NOT every id present in the
 // settlement files (see src/lib/settlementStats.js's buildSettlementLookup
 // docstring: a prior investigation found 11,949 settlement-file ids that did
@@ -21,8 +21,8 @@ import { buildSettlementLookup } from '../src/lib/settlementStats.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const MAP_PATH = path.join(ROOT, 'public', 'processed_data', 'uap_clean.json');
-const SETTLEMENT_DIR = path.join(ROOT, 'public', 'data', 'sighting-context', 'settlement');
-const OUT_PATH = path.join(ROOT, 'public', 'data', 'sighting-context', 'settlement-by-id.json');
+const SETTLEMENT_DIR = path.join(ROOT, 'public', 'data', 'sighting-context', 'settlement3');
+const OUT_PATH = path.join(ROOT, 'public', 'data', 'sighting-context', 'settlement3-by-id.json');
 
 function main() {
   const sightings = JSON.parse(readFileSync(MAP_PATH, 'utf-8'));
@@ -57,7 +57,7 @@ function main() {
 
   console.log();
   console.log('=== Reconciliation (restricted to the integrated dataset) ===');
-  console.log(`  classified (one of the 5 displayed tiers or water): ${counts.classified + counts.water}`);
+  console.log(`  classified (one of the 3 displayed categories or water): ${counts.classified + counts.water}`);
   console.log(`    of which water: ${counts.water}`);
   console.log(`  unknown_pre_1975: ${counts.unknown_pre_1975}`);
   console.log(`  no settlement record at all: ${counts.noRecordAtAll}`);

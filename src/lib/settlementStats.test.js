@@ -17,7 +17,7 @@ describe('buildSettlementLookup', () => {
       // '3' exists in the settlement files but is NOT part of the
       // integrated dataset (e.g. a future-expansion candidate) -- must be
       // excluded even though a settlement record exists for it.
-      ['3', { status: 'classified', simplified: 'urban_centre' }],
+      ['3', { status: 'classified', simplified: 'suburban' }],
     ]);
     const lookup = buildSettlementLookup(integratedIds, settlementById);
     assert.deepEqual(lookup, { '1': 'urban', '2': 'rural' });
@@ -60,16 +60,21 @@ describe('aggregateBySettlement', () => {
     return { id };
   }
 
-  test('counts each tier independently', () => {
-    const lookup = { '1': 'urban', '2': 'urban', '3': 'rural', '4': 'mixed' };
+  test('counts each of the 3 categories independently', () => {
+    const lookup = { '1': 'urban', '2': 'urban', '3': 'rural', '4': 'suburban' };
     const result = aggregateBySettlement([sighting('1'), sighting('2'), sighting('3'), sighting('4')], lookup);
-    assert.equal(result.counts.urban, 2);
-    assert.equal(result.counts.rural, 1);
-    assert.equal(result.counts.mixed, 1);
-    assert.equal(result.counts.suburban, 0);
-    assert.equal(result.counts.urban_centre, 0);
+    assert.deepEqual(result.counts, { urban: 2, suburban: 1, rural: 1 });
     assert.equal(result.classified, 4);
     assert.equal(result.total, 4);
+  });
+
+  test('old 5-category codes (mixed, urban_centre) count as noData, never silently dropped', () => {
+    const lookup = { '1': 'mixed', '2': 'urban_centre', '3': 'rural' };
+    const result = aggregateBySettlement([sighting('1'), sighting('2'), sighting('3')], lookup);
+    assert.deepEqual(Object.keys(result.counts).sort(), ['rural', 'suburban', 'urban']);
+    assert.equal(result.classified, 1);
+    assert.equal(result.noData, 2);
+    assert.equal(result.total, 3);
   });
 
   test('a tier with zero sightings is a genuine zero, not missing data', () => {
@@ -109,30 +114,30 @@ describe('aggregateBySettlement', () => {
 
 describe('rankSettlementTiers', () => {
   test('sorts descending by count', () => {
-    const aggregate = { counts: { urban_centre: 5, urban: 20, suburban: 1, rural: 15, mixed: 10 } };
+    const aggregate = { counts: { urban: 20, suburban: 1, rural: 15 } };
     const ranked = rankSettlementTiers(aggregate);
-    assert.deepEqual(ranked.map((r) => r.tier), ['urban', 'rural', 'mixed', 'urban_centre', 'suburban']);
+    assert.deepEqual(ranked.map((r) => r.tier), ['urban', 'rural', 'suburban']);
   });
 
-  test('includes a human label for every row', () => {
-    const aggregate = { counts: { urban_centre: 0, urban: 0, suburban: 0, rural: 0, mixed: 0 } };
+  test('includes a human label for every row, and only the 3 categories', () => {
+    const aggregate = { counts: { urban: 0, suburban: 0, rural: 0 } };
     const ranked = rankSettlementTiers(aggregate);
-    assert.equal(ranked.find((r) => r.tier === 'mixed').label, 'Mixed settlement types');
+    assert.deepEqual(ranked.map((r) => r.label), ['Urban', 'Suburban', 'Rural']);
   });
 });
 
 describe('groupSettlementTiers', () => {
-  test('merges urban centre + urban and suburban + rural, keeps mixed', () => {
-    const aggregate = { counts: { urban_centre: 5, urban: 20, suburban: 1, rural: 15, mixed: 10 } };
+  test('one group per category: urban, suburban, rural', () => {
+    const aggregate = { counts: { urban: 20, suburban: 1, rural: 15 } };
     assert.deepEqual(groupSettlementTiers(aggregate), [
-      { key: 'urban', label: 'Urban', count: 25 },
-      { key: 'suburban_rural', label: 'Suburban & rural', count: 16 },
-      { key: 'mixed', label: 'Mixed settlement types', count: 10 },
+      { key: 'urban', label: 'Urban', count: 20 },
+      { key: 'suburban', label: 'Suburban', count: 1 },
+      { key: 'rural', label: 'Rural', count: 15 },
     ]);
   });
 
   test('keeps the fixed group order whatever the counts', () => {
-    const aggregate = { counts: { urban_centre: 0, urban: 0, suburban: 0, rural: 0, mixed: 99 } };
-    assert.deepEqual(groupSettlementTiers(aggregate).map((g) => g.key), ['urban', 'suburban_rural', 'mixed']);
+    const aggregate = { counts: { urban: 0, suburban: 0, rural: 99 } };
+    assert.deepEqual(groupSettlementTiers(aggregate).map((g) => g.key), ['urban', 'suburban', 'rural']);
   });
 });

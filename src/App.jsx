@@ -14,6 +14,8 @@ export default function App() {
   const [selectedYear, setSelectedYear] = useState(1995);
   // "all" or "year": shared by the map's year picker and the side panel
   const [period, setPeriod] = useState("all");
+  // The side panel can be folded away to the right, giving the map the space
+  const [panelOpen, setPanelOpen] = useState(true);
   // State selected on the map: { id, name } or null
   const [selectedState, setSelectedState] = useState(null);
   const [sightings, setSightings] = useState(null);
@@ -90,7 +92,7 @@ export default function App() {
       : sightingsByYear.get(selectedYear) ?? EMPTY;
 
   return (
-    <div className="dashboard">
+    <div className={panelOpen ? "dashboard" : "dashboard is-panel-closed"}>
       {/* LEFT: UFO map */}
       <div className="left">
         <UfoMap
@@ -103,10 +105,25 @@ export default function App() {
           onStateSelect={handleStateSelect}
           onStateClear={clearState}
         />
+
+        {/* Tab on the map's right edge that folds the side panel in and out */}
+        <button
+          type="button"
+          className="panel-toggle"
+          aria-expanded={panelOpen}
+          aria-controls="side-panel"
+          aria-label={panelOpen ? "Hide side panel" : "Show side panel"}
+          title={panelOpen ? "Hide side panel" : "Show side panel"}
+          onClick={() => setPanelOpen((open) => !open)}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="m10 7 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
       </div>
 
       {/* RIGHT: side panel */}
-      <div className="right">
+      <div className="right" id="side-panel" aria-hidden={!panelOpen}>
         <SidePanel
           sightings={panelSightings}
           allSightings={sightings}

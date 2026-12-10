@@ -67,41 +67,66 @@
   color: #9daabe;
 }
 
-/* ---------- Shape filter chips (identity encoding -- shared palette with map markers) ---------- */
-.coincident-shape-chips {
+/* ---------- Shape filter: one dropdown instead of a button per shape ---------- */
+.coincident-shape-select {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 10px;
+  padding: 0 10px;
+  height: 34px;
+  border: 1px solid #576079;
+  border-radius: 8px;
+  background: #1d2332;
+  color: #e8ebf3;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.coincident-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 8px;
-  border: 1px solid #343b50;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
-  color: #c3ccde;
-  font-size: 11px;
+.coincident-shape-select:hover {
+  border-color: var(--color-primary-light);
+  background: var(--color-primary-soft);
+}
+
+.coincident-shape-select:focus-within {
+  border-color: var(--color-primary-light);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary-light) 25%, transparent);
+}
+
+/* A filter is on: cyan edge, like other selected filters */
+.coincident-shape-select.is-active {
+  border-color: var(--color-accent);
+}
+
+.coincident-shape-select select {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-right: 22px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
   cursor: pointer;
 }
 
-.coincident-chip {
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.coincident-chip:hover {
-  border-color: var(--color-primary-light);
-  background: var(--color-primary-soft);
-  color: var(--color-on-primary-soft);
-}
-
-.coincident-chip.is-active {
-  border-color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+/* The open list uses the browser's own menu; keep it dark too */
+.coincident-shape-select option {
+  background: #1d2332;
   color: #e8ebf3;
+}
+
+.coincident-shape-chevron {
+  position: absolute;
+  right: 9px;
+  width: 16px;
+  height: 16px;
+  color: #b9c3d6;
+  pointer-events: none;
 }
 
 .coincident-chip-dot {

@@ -147,6 +147,27 @@ const POPUP_PAN_PADDING = L.point(24, 24);
 // offset and the pan padding above/below.
 const POPUP_CHROME_HEIGHT = 110;
 
+// Leaflet only notices window resizes. The map also changes size when the
+// side panel folds in or out, so tell Leaflet whenever its box changes.
+function MapResizeWatcher() {
+  const map = useMap();
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    let raf = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      // Keeps the same centre, so the view stays put as the map widens.
+      raf = requestAnimationFrame(() => map.invalidateSize({ animate: false }));
+    });
+    observer.observe(map.getContainer());
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [map]);
+  return null;
+}
+
 // Caps the popup's scrollable content to the map's height (not the window's),
 // so a popup on a short map is never taller than the map itself.
 function usePopupMaxHeight(map) {
@@ -1028,6 +1049,7 @@ export default function UfoMap({
       {/* Map data credits, without the Leaflet prefix and flag */}
       <AttributionControl prefix={false} />
       <ZoomControl position="bottomright" />
+      <MapResizeWatcher />
 
       <TileLayer
         attribution={

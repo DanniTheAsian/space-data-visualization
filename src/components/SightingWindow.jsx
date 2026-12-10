@@ -331,8 +331,8 @@ export default function SightingWindow({ sighting }) {
       )}
 
       {hasReportDetails && (
-        <details className="modal-subdetails">
-          <summary>Report Details</summary>
+        <div className="modal-section modal-report-details">
+          <h3>Report Details</h3>
           <p className="sc3-meta">
             {[
               Number.isFinite(reportMetaRecord.durationSec) ? `Duration: ~${reportMetaRecord.durationSec.toLocaleString('en-US')}s` : null,
@@ -344,7 +344,7 @@ export default function SightingWindow({ sighting }) {
           {reportMetaRecord.explanation && (
             <p className="sc3-fine">NUFORC explanation note: {reportMetaRecord.explanation}</p>
           )}
-        </details>
+        </div>
       )}
 
       <SightingContext

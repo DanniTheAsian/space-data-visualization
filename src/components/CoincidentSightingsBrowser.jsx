@@ -14,6 +14,16 @@ function getYear(s) {
   return match ? Number(match[1]) : null;
 }
 
+// Reports spell shapes inconsistently ("Light" / "light"): count and filter
+// them as one shape.
+function shapeKey(shape) {
+  return String(shape || "unknown").trim().toLowerCase() || "unknown";
+}
+
+function shapeLabel(key) {
+  return key.charAt(0).toUpperCase() + key.slice(1);
+}
+
 function bucketKeyFor(year, useDecades) {
   return useDecades ? Math.floor(year / 10) * 10 : year;
 }
@@ -53,7 +63,7 @@ export default function CoincidentSightingsBrowser({ sightings, getShape, onSele
   const shapeCounts = useMemo(() => {
     const counts = new Map();
     for (const s of sightings) {
-      const shape = getShape(s);
+      const shape = shapeKey(getShape(s));
       counts.set(shape, (counts.get(shape) || 0) + 1);
     }
     return [...counts.entries()].sort((a, b) => b[1] - a[1]);
@@ -67,7 +77,7 @@ export default function CoincidentSightingsBrowser({ sightings, getShape, onSele
           return false;
         }
       }
-      if (selectedShape && getShape(s) !== selectedShape) return false;
+      if (selectedShape && shapeKey(getShape(s)) !== selectedShape) return false;
       return true;
     });
   }, [sightings, selectedBucketKey, selectedShape, useDecades, getShape]);
@@ -123,33 +133,38 @@ export default function CoincidentSightingsBrowser({ sightings, getShape, onSele
       )}
 
       {shapeCounts.length > 1 && (
-        <div className="coincident-shape-chips" role="group" aria-label="Filter by shape">
-          {shapeCounts.map(([shape, count]) => {
-            const active = selectedShape === shape;
-            return (
-              <button
-                type="button"
-                key={shape}
-                className={`coincident-chip${active ? " is-active" : ""}`}
-                aria-pressed={active}
-                onClick={() => setSelectedShape(active ? null : shape)}
-              >
-                <span className="coincident-chip-dot" style={{ background: shapeColor(shape) }} />
-                {shape} ({count})
-              </button>
-            );
-          })}
-        </div>
+        <label className={selectedShape ? "coincident-shape-select is-active" : "coincident-shape-select"}>
+          <span
+            className="coincident-chip-dot"
+            style={{ background: selectedShape ? shapeColor(selectedShape) : "transparent" }}
+            aria-hidden="true"
+          />
+          <select
+            value={selectedShape ?? ""}
+            aria-label="Filter by shape"
+            onChange={(event) => setSelectedShape(event.target.value || null)}
+          >
+            <option value="">All shapes ({sightings.length})</option>
+            {shapeCounts.map(([shape, count]) => (
+              <option key={shape} value={shape}>
+                {shapeLabel(shape)} ({count})
+              </option>
+            ))}
+          </select>
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="coincident-shape-chevron">
+            <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </label>
       )}
 
       <ul className="coincident-list">
         {filtered.map((s) => {
-          const shape = getShape(s);
+          const shape = shapeKey(getShape(s));
           return (
             <li key={s.id}>
               <button type="button" onClick={() => onSelect(s)}>
                 <span className="coincident-list-dot" style={{ background: shapeColor(shape) }} />
-                {s.date} · {shape}
+                {s.date} · {shapeLabel(shape)}
               </button>
             </li>
           );

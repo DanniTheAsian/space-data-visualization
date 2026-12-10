@@ -6,6 +6,7 @@
 .dashboard {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(320px, 1fr);
+  transition: grid-template-columns 0.25s ease;
   width: 100%;
   height: 100vh;
   overflow: hidden;
@@ -14,6 +15,7 @@
 }
 
 .left {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -48,6 +50,57 @@
 .right img {
   max-width: 100%;
   border-radius: 8px;
+}
+
+/* ---------- Side panel folded away ---------- */
+.dashboard.is-panel-closed {
+  grid-template-columns: minmax(0, 3fr) minmax(0px, 0fr);
+}
+
+.dashboard.is-panel-closed .right {
+  padding: 0;
+  visibility: hidden;
+}
+
+/* Tab on the map's right edge: folds the side panel in and out */
+.panel-toggle {
+  position: absolute;
+  z-index: 1200;
+  top: 50%;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 64px;
+  padding: 0;
+  transform: translateY(-50%);
+  background: #1d2332;
+  border: 1px solid #576079;
+  border-right: none;
+  border-radius: 9px 0 0 9px;
+  box-shadow: -2px 4px 14px rgba(0, 0, 0, 0.35);
+  color: #b9c3d6;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.panel-toggle:hover,
+.panel-toggle:focus-visible {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-light);
+  color: var(--color-on-primary-soft);
+  outline: none;
+}
+
+.panel-toggle svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.25s ease;
+}
+
+/* Arrow points the way the panel will move */
+.dashboard.is-panel-closed .panel-toggle svg {
+  transform: rotate(180deg);
 }
 
 /* ========================================
@@ -388,6 +441,16 @@
 ======================================== */
 
 @media (max-width: 890px) {
+  /* Stacked layout: the panel sits below the map, nothing to fold */
+  .panel-toggle {
+    display: none;
+  }
+
+  .dashboard.is-panel-closed .right {
+    padding: 20px;
+    visibility: visible;
+  }
+
   .dashboard {
     display: flex;
     flex-direction: column;

@@ -4,6 +4,7 @@ import {
   buildSettlementLookup,
   aggregateBySettlement,
   rankSettlementTiers,
+  groupSettlementTiers,
   SETTLEMENT_TIERS,
 } from './settlementStats.js';
 
@@ -117,5 +118,21 @@ describe('rankSettlementTiers', () => {
     const aggregate = { counts: { urban_centre: 0, urban: 0, suburban: 0, rural: 0, mixed: 0 } };
     const ranked = rankSettlementTiers(aggregate);
     assert.equal(ranked.find((r) => r.tier === 'mixed').label, 'Mixed settlement types');
+  });
+});
+
+describe('groupSettlementTiers', () => {
+  test('merges urban centre + urban and suburban + rural, keeps mixed', () => {
+    const aggregate = { counts: { urban_centre: 5, urban: 20, suburban: 1, rural: 15, mixed: 10 } };
+    assert.deepEqual(groupSettlementTiers(aggregate), [
+      { key: 'urban', label: 'Urban', count: 25 },
+      { key: 'suburban_rural', label: 'Suburban & rural', count: 16 },
+      { key: 'mixed', label: 'Mixed settlement types', count: 10 },
+    ]);
+  });
+
+  test('keeps the fixed group order whatever the counts', () => {
+    const aggregate = { counts: { urban_centre: 0, urban: 0, suburban: 0, rural: 0, mixed: 99 } };
+    assert.deepEqual(groupSettlementTiers(aggregate).map((g) => g.key), ['urban', 'suburban_rural', 'mixed']);
   });
 });

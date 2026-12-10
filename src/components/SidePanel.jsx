@@ -6,10 +6,8 @@ import CompareToggle from "./CompareToggle";
 import Demography from "./Demography";
 import Events from "./Event";
 import Geography from "./Geography";
-import Header from "./Header";
 import Nav from "./Nav";
 import Overview from "./OverviewSidepanel";
-import PeriodToggle from "./PeriodToggle";
 
 export default function SidePanel({
   sightings,
@@ -19,9 +17,11 @@ export default function SidePanel({
   onStateSelect,
   onClearState,
   onYearChange,
+  // "all" or "year"; shared with the map's year picker (state lives in App)
+  period,
+  onPeriodChange,
 }) {
   const [activeTab, setActiveTab] = useState("overview");
-  const [period, setPeriod] = useState("all");
   // Compare is separate from All / Year and overrides it while on
   const [isComparing, setIsComparing] = useState(false);
   const [compareYears, setCompareYears] = useState(null);
@@ -45,13 +45,12 @@ export default function SidePanel({
   // Picking a year in the panel shows the data for that year.
   function handleYearChange(nextYear) {
     setIsComparing(false);
-    setPeriod("year");
+    onPeriodChange("year");
     onYearChange(nextYear);
   }
 
   return (
     <div className="side-panel">
-      <Header year={year} setYear={handleYearChange} />
       <Nav activeTab={activeTab} onTabChange={setActiveTab} />
       {canCompare && (
         <CompareToggle
@@ -61,12 +60,6 @@ export default function SidePanel({
           onYearsChange={setCompareYears}
         />
       )}
-      <PeriodToggle
-        period={period}
-        year={year}
-        disabled={comparing}
-        onChange={setPeriod}
-      />
 
       {selectedState && (
         <div className="selected-state">

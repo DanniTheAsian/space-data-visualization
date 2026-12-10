@@ -1,0 +1,120 @@
+/* Year picker next to the location search; same look as the search field. */
+.map-year-control {
+  position: relative;
+  flex: 0 0 auto;
+  color: #f3f5ff;
+  font-family: inherit;
+  pointer-events: auto;
+}
+
+.map-year-control * { box-sizing: border-box; }
+
+.map-year-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 43px;
+  padding: 0 10px 0 12px;
+  background: #1d2332;
+  border: 1px solid #576079;
+  border-radius: 9px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.map-year-button:hover { background: #262d3f; }
+.map-year-button:focus-visible,
+.map-year-button[aria-expanded="true"] {
+  outline: none;
+  border-color: #b7a3ed;
+  box-shadow: 0 0 0 2px rgba(175, 150, 236, 0.22), 0 6px 22px rgba(0, 0, 0, 0.35);
+}
+
+.map-year-icon { width: 17px; height: 17px; color: #b9c3d6; flex: 0 0 auto; }
+.map-year-chevron { width: 16px; height: 16px; color: #b9c3d6; flex: 0 0 auto; }
+.map-year-label { font-weight: 600; min-width: 4ch; }
+
+.map-year-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 280px;
+  padding: 10px;
+  background: #1c2230;
+  border: 1px solid #495269;
+  border-radius: 9px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.48);
+}
+
+.map-year-modes {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #343c52;
+  border-radius: 8px;
+}
+.map-year-modes button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #ccd3e0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.map-year-modes button span { font-size: 11px; font-weight: 400; color: #9daabe; }
+.map-year-modes button:hover { background: #2a3142; }
+.map-year-modes button[aria-pressed="true"] { background: #3b3466; color: #fff; }
+.map-year-modes button[aria-pressed="true"] span { color: #d9cffa; }
+.map-year-modes button:focus-visible { outline: 2px solid #bba8f1; outline-offset: -2px; }
+
+.map-year-slider { margin-top: 12px; }
+/* While "All years" is on, the slider is dimmed until it is used. */
+.map-year-slider.is-inactive { opacity: 0.55; }
+.map-year-slider.is-inactive:hover,
+.map-year-slider.is-inactive:focus-within { opacity: 1; }
+
+.map-year-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.map-year-slider-head strong { font-size: 18px; color: #e6defd; }
+.map-year-slider-head button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #495269;
+  border-radius: 7px;
+  background: #1d2332;
+  color: #e8ebf3;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.map-year-slider-head button:hover:not(:disabled) { background: #343c52; }
+.map-year-slider-head button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.map-year-slider input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 10px 0 2px;
+  accent-color: #b7a3ed;
+  cursor: pointer;
+}
+
+.map-year-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #9daabe;
+}

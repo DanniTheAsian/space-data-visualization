@@ -109,6 +109,16 @@ export default function LocationSearch({
     return found.slice(0, MAX_RESULTS).map((result) => result.entry);
   }, [index, query]);
 
+  // Keep the keyboard-highlighted result visible: scroll the dropdown when
+  // the arrow keys move past its bottom (or top) edge.
+  useEffect(() => {
+    if (!open || results.length === 0) return;
+    const option = document.getElementById(
+      `us-location-option-${Math.min(active, results.length - 1)}`
+    );
+    option?.scrollIntoView({ block: "nearest" });
+  }, [active, open, results]);
+
   function navigateTo(entry) {
     const lat = Number(entry.lat);
     const lng = Number(entry.lng);

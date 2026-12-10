@@ -96,7 +96,7 @@ function StatBlock({ value, label }) {
 // than rendered as a second, redundant entry -- its own description and the
 // server's selection/priority logic are both unchanged, only where it's
 // displayed differs.
-function StarlinkRow({ starlinkRecord, starlinkActivity, exceptionalFact, methodology }) {
+function StarlinkRow({ starlinkRecord, starlinkActivity, exceptionalFact }) {
   const isExceptional = Boolean(exceptionalFact);
   const potentiallyVisible = starlinkRecord?.nBrighterThan5 ?? 0;
   if (starlinkRecord?.status !== 'evaluated' || (potentiallyVisible <= 0 && !isExceptional)) return null;
@@ -121,10 +121,6 @@ function StarlinkRow({ starlinkRecord, starlinkActivity, exceptionalFact, method
         <p className="sc3-highlight">{exceptionalFact.description}</p>
       )}
       {starlinkActivity && <p>{starlinkActivity}</p>}
-      <details className="sc3-subdetails">
-        <summary>Source &amp; methodology</summary>
-        <p className="sc3-fine">{methodology}</p>
-      </details>
     </ContextItem>
   );
 }
@@ -225,11 +221,6 @@ export default function SightingContext({ sighting, skyRecord, astroFile, starli
             ))}
 
             <p className="sc3-fine sc3-group-caveat">Potential sky visibility, not confirmed explanations.</p>
-            <details className="sc3-subdetails">
-              <summary>Source &amp; methodology</summary>
-              <p className="sc3-fine">{astroFile?.methodology}</p>
-              <p className="sc3-fine">Source: {astroFile?.source}</p>
-            </details>
           </div>
         )}
 
@@ -239,7 +230,7 @@ export default function SightingContext({ sighting, skyRecord, astroFile, starli
 
             {showStarlinkRow && (
               <StarlinkRow starlinkRecord={starlinkRecord} starlinkActivity={starlinkActivity}
-                exceptionalFact={starlinkExceptionalFact} methodology={starlinkFile?.methodology} />
+                exceptionalFact={starlinkExceptionalFact} />
             )}
 
             {issFact && (

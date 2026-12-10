@@ -521,3 +521,32 @@
   background: none;
   color: var(--color-text-muted);
 }
+
+/* Zoom buttons (bottom right): same look as the location search field */
+.ufo-map.leaflet-container .leaflet-control-zoom.leaflet-bar {
+  border: 1px solid #576079;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+.ufo-map.leaflet-container .leaflet-control-zoom.leaflet-bar a {
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
+  background: #1d2332;
+  color: #b9c3d6;
+  border-bottom: 1px solid #343c52;
+  font-weight: 400;
+}
+.ufo-map.leaflet-container .leaflet-control-zoom.leaflet-bar a:last-child {
+  border-bottom: none;
+}
+.ufo-map.leaflet-container .leaflet-control-zoom.leaflet-bar a:hover,
+.ufo-map.leaflet-container .leaflet-control-zoom.leaflet-bar a:focus-visible {
+  background: #343c52;
+  color: #fff;
+}
+.ufo-map.leaflet-container .leaflet-control-zoom.leaflet-bar a.leaflet-disabled {
+  background: #1d2332;
+  color: #576079;
+}

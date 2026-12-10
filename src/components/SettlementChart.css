@@ -12,23 +12,80 @@
   font-size: 13px;
 }
 
-.settlement-chart-rows {
+/* Donut + legend side by side; the legend drops below when narrow */
+.settlement-donut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.settlement-donut-svg {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.settlement-donut-svg path {
+  transition: opacity 0.15s ease;
+  cursor: default;
+}
+
+.settlement-donut-svg path.is-dimmed,
+.settlement-donut-legend li.is-dimmed {
+  opacity: 0.35;
+}
+
+.settlement-donut-value {
+  fill: var(--color-text);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.settlement-donut-caption {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.settlement-donut-legend {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-/* Label | bar | count -- same shape as the shape chart, no icon column */
-.settlement-chart-row {
+/* Swatch | name | count | share */
+.settlement-donut-legend li {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr) 56px;
+  grid-template-columns: 10px minmax(0, 1fr) auto 46px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  transition: opacity 0.15s ease;
 }
 
-.settlement-chart-name {
-  text-align: left;
+.settlement-donut-swatch {
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.settlement-donut-name {
   overflow-wrap: anywhere;
+}
+
+.settlement-donut-count,
+.settlement-donut-pct {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.settlement-donut-pct {
+  color: var(--color-text-muted);
 }
 
 .settlement-chart-info {
@@ -44,29 +101,6 @@
 .settlement-chart-info:focus-visible {
   color: var(--color-accent);
   outline: none;
-}
-
-.settlement-chart-bar {
-  height: 14px;
-  min-width: 2px;
-  background: var(--color-primary);
-  border-radius: 0 4px 4px 0;
-}
-
-.settlement-chart-bar.is-highest {
-  /* Same look as the shape chart / state ranking / map clusters */
-  box-sizing: border-box;
-  border: 1px solid var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 55%, transparent);
-}
-
-.settlement-chart-row:hover .settlement-chart-bar {
-  filter: brightness(1.2);
-}
-
-.settlement-chart-count {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .settlement-chart-note {

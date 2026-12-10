@@ -10,14 +10,19 @@
   flex-shrink: 0;
   background: none;
   border: none;
-  padding: 0;
-  color: #9fe3ef;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: var(--color-primary-text);
   font-size: 11px;
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.coincident-clear-filters:hover {
-  text-decoration: underline;
+.coincident-clear-filters:hover,
+.coincident-clear-filters:focus-visible {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+  outline: none;
 }
 
 /* ---------- Year histogram (single-series magnitude; one hue, no legend) ---------- */
@@ -39,17 +44,19 @@
   padding: 0;
   border: none;
   border-radius: 3px 3px 0 0;
-  background: rgba(0, 229, 255, 0.35);
+  background: color-mix(in srgb, var(--color-primary) 70%, transparent);
   cursor: pointer;
+  transition: background 0.15s ease;
 }
 
 .coincident-bar:hover {
-  background: rgba(0, 229, 255, 0.55);
+  background: var(--color-primary-light);
 }
 
+/* Selected: the cyan highlight used across the app */
 .coincident-bar.is-active {
-  background: #00e5ff;
-  box-shadow: 0 0 6px rgba(0, 229, 255, 0.6);
+  background: var(--color-accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-accent) 60%, transparent);
 }
 
 .coincident-histogram-axis {
@@ -81,13 +88,19 @@
   cursor: pointer;
 }
 
+.coincident-chip {
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
 .coincident-chip:hover {
-  border-color: #4a5270;
+  border-color: var(--color-primary-light);
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
 }
 
 .coincident-chip.is-active {
-  border-color: #00e5ff;
-  background: rgba(0, 229, 255, 0.12);
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
   color: #e8ebf3;
 }
 
@@ -112,7 +125,9 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 4px 2px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: background 0.15s ease, color 0.15s ease;
   background: none;
   border: none;
   color: inherit;
@@ -121,8 +136,11 @@
   cursor: pointer;
 }
 
-.coincident-list button:hover {
-  text-decoration: underline;
+.coincident-list button:hover,
+.coincident-list button:focus-visible {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+  outline: none;
 }
 
 .coincident-list-dot {

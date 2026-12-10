@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import SidePanel from "./components/SidePanel";
 import UfoMap from "./components/UfoMap";
 
-import { LAST_YEAR } from "./lib/period";
+import { LAST_YEAR, MAP_FIRST_YEAR } from "./lib/period";
 import { filterByState } from "./lib/stateCounts";
 
 import "./App.css";
@@ -12,6 +12,8 @@ const EMPTY = [];
 
 export default function App() {
   const [selectedYear, setSelectedYear] = useState(1995);
+  // "all" or "year": shared by the map's year picker and the side panel
+  const [period, setPeriod] = useState("all");
   // State selected on the map: { id, name } or null
   const [selectedState, setSelectedState] = useState(null);
   const [sightings, setSightings] = useState(null);
@@ -41,6 +43,16 @@ export default function App() {
 
     return byYear;
   }, [sightings]);
+
+  // Map sightings for "All": one stable array, so Supercluster can cache it.
+  const mapAllSightings = useMemo(
+    () =>
+      (sightings ?? EMPTY).filter((sighting) => {
+        const year = Number(sighting.year);
+        return year >= MAP_FIRST_YEAR && year <= LAST_YEAR;
+      }),
+    [sightings]
+  );
 
   // The side panel only shows data from the selected state.
   const panelSightings = useMemo(
@@ -72,15 +84,21 @@ export default function App() {
     return <p style={{ color: "var(--color-text)", padding: 24 }}>Loading data…</p>;
   }
 
-  const sightingsThisYear = sightingsByYear.get(selectedYear) ?? EMPTY;
+  const mapSightings =
+    period === "all"
+      ? mapAllSightings
+      : sightingsByYear.get(selectedYear) ?? EMPTY;
 
   return (
     <div className="dashboard">
       {/* LEFT: UFO map */}
       <div className="left">
         <UfoMap
-          sightings={sightingsThisYear}
+          sightings={mapSightings}
           year={selectedYear}
+          period={period}
+          onPeriodChange={setPeriod}
+          onYearChange={handleYearChange}
           selectedState={selectedState}
           onStateSelect={handleStateSelect}
           onStateClear={clearState}
@@ -97,6 +115,8 @@ export default function App() {
           onClearState={clearState}
           year={selectedYear}
           onYearChange={handleYearChange}
+          period={period}
+          onPeriodChange={setPeriod}
         />
       </div>
     </div>

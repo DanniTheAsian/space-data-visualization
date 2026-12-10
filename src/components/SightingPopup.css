@@ -18,8 +18,9 @@
 }
 
 /* ---------- Supercluster clusters ---------- */
+/* Hollow ring: just a border, no fill, so the map shows through. */
 .ufo-cluster {
-  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  background: none;
   border-radius: 50%;
 }
 
@@ -27,17 +28,22 @@
   width: calc(100% - 8px);
   height: calc(100% - 8px);
   margin: 4px;
+  box-sizing: border-box;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-accent) 55%, transparent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-accent) 60%, transparent);
+  background: none;
+  border: 2px solid var(--color-primary-light);
+  box-shadow:
+    0 0 8px color-mix(in srgb, var(--color-primary) 70%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--color-primary) 45%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.ufo-cluster span {
-  color: var(--color-bg);
-  font: 600 12px/1 system-ui, sans-serif;
+/* Hover: the ring fills in (lightly: rings can cover a large area) */
+.ufo-cluster:hover div {
+  background: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary-light) 70%, transparent);
 }
 
 /* List popup for many sightings at the same location */
@@ -72,4 +78,19 @@
   height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
+}
+
+/* Hover label on clusters: same dark style as the sighting popup */
+.leaflet-tooltip.ufo-cluster-tooltip {
+  padding: 5px 10px;
+  background: #1b2030;
+  border: 1px solid #7d88a6;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  color: #e8ebf3;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.leaflet-tooltip-top.ufo-cluster-tooltip::before {
+  border-top-color: #7d88a6;
 }

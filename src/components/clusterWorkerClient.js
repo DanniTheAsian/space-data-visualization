@@ -27,6 +27,7 @@ export function createClusterWorkerClient() {
     load: (points, options) => call('load', { points, options }),
     getClusters: (bbox, zoom) => call('getClusters', { bbox, zoom }),
     getClusterExpansionZoom: (clusterId) => call('getClusterExpansionZoom', { clusterId }),
+    getFirstPointZoom: (clusterId, zoom) => call('getFirstPointZoom', { clusterId, zoom }),
     getLeaves: (clusterId, limit) => call('getLeaves', { clusterId, limit }),
     terminate: () => worker.terminate(),
   };

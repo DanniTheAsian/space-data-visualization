@@ -1,10 +1,21 @@
-/* Self-contained Leaflet map overlay; does not change existing map CSS. */
-.us-location-search {
+/* Toolbar over the top-left of the map: location search + year picker. */
+.map-toolbar {
   position: absolute;
   z-index: 1150;
   top: 14px;
-  left: 62px; /* leave room for Leaflet's zoom buttons */
-  width: min(348px, calc(100% - 78px));
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none; /* only the controls themselves take clicks */
+}
+
+/* Self-contained Leaflet map overlay; does not change existing map CSS. */
+.us-location-search {
+  position: relative;
+  flex: 0 1 348px;
+  min-width: 0;
   max-width: 348px;
   color: #f3f5ff;
   font-family: inherit;
@@ -105,6 +116,7 @@
 .us-location-message { padding: 14px; color: #ccd3e0; font-size: 13px; }
 
 @media (max-width: 650px) {
-  .us-location-search { left: 57px; top: 11px; width: calc(100% - 70px); }
+  .map-toolbar { left: 11px; right: 11px; top: 11px; }
+  .us-location-search { flex: 1 1 auto; max-width: none; }
   .us-location-search-input-wrap { height: 40px; }
 }

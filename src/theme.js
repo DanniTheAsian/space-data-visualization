@@ -48,6 +48,7 @@ export const COLORS = {
   shapeDisk: "#00e5ff",
   shapeCircle: "#ff4fd8",
   shapeDefault: "#e2e8f0",
+
 };
 
 export const SHAPE_COLORS = {

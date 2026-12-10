@@ -4,9 +4,13 @@
   background: #1b2030;
   color: #e8ebf3;
   border-radius: 12px;
+  /* Light border + darker shadow so the popup stands out from the dark map */
+  border: 1px solid #7d88a6;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
 }
 .ufo-leaflet-popup .leaflet-popup-tip {
   background: #1b2030;
+  border: 1px solid #7d88a6;
 }
 
 .sighting-modal {
@@ -30,7 +34,7 @@
 }
 
 .modal-label {
-  color: #9fe3ef;
+  color: var(--color-accent-soft);
   font-size: 10px;
   letter-spacing: 2px;
 }
@@ -51,7 +55,7 @@
 }
 .modal-info-icon:hover,
 .modal-info-icon:focus-visible {
-  color: #9fe3ef;
+  color: var(--color-primary-text);
   outline: none;
 }
 
@@ -89,7 +93,7 @@
 
 .modal-section h3 {
   font-size: 12px;
-  color: #9fe3ef;
+  color: var(--color-accent-soft);
   margin-bottom: 7px;
 }
 
@@ -100,26 +104,45 @@
   overflow-wrap: anywhere;
 }
 
-.modal-link {
+/* .leaflet-container prefix: beats Leaflet's own blue link colour */
+.leaflet-container .modal-link {
   display: inline-block;
-  color: #9fe3ef;
+  margin: 14px 0 0 -8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--color-primary-text);
   text-decoration: none;
-  margin-top: 14px;
   font-size: 12px;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.modal-link:hover {
+.leaflet-container .modal-link:hover,
+.leaflet-container .modal-link:focus-visible {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
   text-decoration: underline;
+  outline: none;
 }
 
 .modal-subdetails {
   margin: 14px 0 0;
 }
 .modal-subdetails summary {
+  display: inline-block;
+  margin-left: -8px;
+  padding: 4px 8px;
+  border-radius: 6px;
   cursor: pointer;
   font-size: 12px;
-  color: #9fe3ef;
+  color: var(--color-primary-text);
   list-style: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.modal-subdetails summary:hover,
+.modal-subdetails summary:focus-visible {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+  outline: none;
 }
 .modal-subdetails summary::-webkit-details-marker { display: none; }
 .modal-subdetails summary::before { content: '▸ '; }
@@ -141,13 +164,13 @@
 }
 .ufo-leaflet-popup.ufo-popup--right .leaflet-popup-tip-container {
   top: 50%;
-  left: -30px;
+  left: -29px;
   margin: -10px 0 0;
   transform: rotate(90deg);
 }
 .ufo-leaflet-popup.ufo-popup--left .leaflet-popup-tip-container {
   top: 50%;
-  left: calc(100% - 10px);
+  left: calc(100% - 11px);
   margin: -10px 0 0;
   transform: rotate(-90deg);
 }
@@ -155,4 +178,36 @@
   top: -20px;
   margin-top: 1px;
   transform: rotate(180deg);
+}
+
+/* The popup stays hidden until it has been placed beside/above its point
+   (and while the map zooms), then fades in. See useSmartPopupPlacement in
+   UfoMap.jsx. */
+.leaflet-container .leaflet-map-pane .ufo-leaflet-popup.leaflet-popup:not(.is-placed) {
+  /* !important: Leaflet sets an inline opacity: 1 when a popup opens */
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.leaflet-container .leaflet-map-pane .ufo-leaflet-popup.leaflet-popup.is-placed {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.15s ease;
+}
+
+/* Popup close (x): purple on hover, like the other clickable things */
+.leaflet-container .ufo-leaflet-popup a.leaflet-popup-close-button {
+  color: var(--color-text-muted);
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.leaflet-container .ufo-leaflet-popup a.leaflet-popup-close-button:hover,
+.leaflet-container .ufo-leaflet-popup a.leaflet-popup-close-button:focus-visible {
+  color: var(--color-on-primary-soft);
+  background: var(--color-primary-soft);
+}
+
+/* Dark scrollbars inside popups instead of the browser's light default */
+.ufo-leaflet-popup,
+.ufo-leaflet-popup * {
+  scrollbar-color: var(--color-border-strong) transparent;
 }

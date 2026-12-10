@@ -89,3 +89,21 @@ export function rankSettlementTiers(aggregate) {
     .map((tier) => ({ tier, label: SETTLEMENT_LABELS[tier], count: aggregate.counts[tier] }))
     .sort((a, b) => b.count - a.count);
 }
+
+// The chart shows three groups: the two urban tiers together, suburban and
+// rural together, and mixed. Fixed order (it is also the colour order), so a
+// group keeps its colour whatever the counts are.
+export const SETTLEMENT_GROUPS = [
+  { key: 'urban', label: 'Urban', tiers: ['urban_centre', 'urban'] },
+  { key: 'suburban_rural', label: 'Suburban & rural', tiers: ['suburban', 'rural'] },
+  { key: 'mixed', label: 'Mixed settlement types', tiers: ['mixed'] },
+];
+
+// [{ key, label, count }] in SETTLEMENT_GROUPS order.
+export function groupSettlementTiers(aggregate) {
+  return SETTLEMENT_GROUPS.map(({ key, label, tiers }) => ({
+    key,
+    label,
+    count: tiers.reduce((sum, tier) => sum + (aggregate.counts[tier] ?? 0), 0),
+  }));
+}

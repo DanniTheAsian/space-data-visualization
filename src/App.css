@@ -613,3 +613,8 @@
   background: #1d2332;
   color: #576079;
 }
+
+/* Year at the start of the side panel headers (Overview, Events) */
+.header-year {
+  color: var(--color-primary-text);
+}

@@ -208,6 +208,18 @@ function StatCard({ label, value }) {
   );
 }
 
+// Short names for the bars; the full census name is shown on hover
+const SHORT_LEVEL = {
+  "GED or alternative credential": "GED or equivalent",
+  "Regular high school diploma": "High school diploma",
+  "Some college, no degree": "Some college",
+  "Associate's degree": "Associate's",
+  "Bachelor's degree": "Bachelor's",
+  "Master's degree": "Master's",
+  "Professional school degree": "Professional",
+  "Doctorate degree": "Doctorate",
+};
+
 function EducationBars({ rows }) {
   const maxPct = Math.max(...rows.map((row) => row.pct ?? 0));
 
@@ -215,7 +227,9 @@ function EducationBars({ rows }) {
     <div className="demography-bars" role="list" aria-label="Education level">
       {rows.map(({ level, pct }) => (
         <div className="demography-bar-row" role="listitem" key={level}>
-          <span className="demography-bar-name">{level}</span>
+          <span className="demography-bar-name" title={level}>
+            {SHORT_LEVEL[level] ?? level}
+          </span>
           <div aria-hidden="true">
             <div
               className={pct === maxPct ? "demography-bar is-highest" : "demography-bar"}
@@ -327,7 +341,7 @@ export default function Demography({
         />
       </div>
 
-      <section>
+      <section className="demography-education">
         <h2>Education Level</h2>
         <p className="demography-intro">
           Highest level of education completed, as a share of residents aged 25+.

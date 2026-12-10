@@ -5,9 +5,17 @@ import ShapeChart from "./ShapeChart";
 import TotalSightings from "./TotalSightings";
 
 export default function Overview({ sightings, stateName, year, compare = null, onYearChange }) {
+  // The period the numbers below cover, shown first in the header
+  const periodLabel = compare
+    ? `${compare.from} vs ${compare.to}`
+    : year ?? "All years";
+
   return (
     <>
-      <h2>Overview / {stateName ?? "United states"}</h2>
+      <h2>
+        <span className="header-year">{periodLabel}</span> - Overview /{" "}
+        {stateName ?? "United states"}
+      </h2>
         <p style={{ fontSize: 12 }}>
           The number of reported UFO sightings and how it has changed over
           the years, or month by month within a single year.

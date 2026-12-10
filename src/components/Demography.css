@@ -6,6 +6,12 @@
   margin-top: 24px;
 }
 
+/* Line separating the education bars from the scatter chart below */
+.demography-education {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
 .demography-intro {
   font-size: 12px;
 }
@@ -55,13 +61,15 @@
 
 .demography-bar-row {
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr) 44px;
+  grid-template-columns: 120px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 10px;
 }
 
 .demography-bar-name {
   overflow-wrap: anywhere;
+  /* Softer than the percentages, so the numbers stand out */
+  color: var(--color-text-muted);
 }
 
 .demography-bar {

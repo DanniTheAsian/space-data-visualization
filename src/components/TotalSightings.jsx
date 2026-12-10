@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { FROM_COLOR, TO_COLOR, changeArrow, countChange } from "../lib/compare";
-import { FIRST_YEAR, LAST_YEAR, filterByPeriod } from "../lib/period";
+import { LAST_YEAR, MAP_FIRST_YEAR, filterByPeriod } from "../lib/period";
 import "./TotalSightings.css";
 
 function CompareTotals({ sightings, compare }) {
@@ -42,12 +42,18 @@ function CompareTotals({ sightings, compare }) {
   );
 }
 
-// Number of sightings in the given year, or in the whole period if year is null.
+// Number of sightings in the given year, or from firstYear (default 1950, like
+// the Overview chart) to LAST_YEAR if year is null.
 // With compare = { from, to } it shows both years and the change.
-export default function TotalSightings({ sightings = [], year = null, compare = null }) {
+export default function TotalSightings({
+  sightings = [],
+  year = null,
+  compare = null,
+  firstYear = MAP_FIRST_YEAR,
+}) {
   const total = useMemo(
-    () => filterByPeriod(sightings, year).length,
-    [sightings, year]
+    () => filterByPeriod(sightings, year, firstYear).length,
+    [sightings, year, firstYear]
   );
 
   if (compare) return <CompareTotals sightings={sightings} compare={compare} />;
@@ -55,7 +61,7 @@ export default function TotalSightings({ sightings = [], year = null, compare = 
   return (
     <div className="total-sightings">
       <span className="total-sightings-label">
-        Total sightings {year == null ? `${FIRST_YEAR}–${LAST_YEAR}` : `in ${year}`}
+        Total sightings {year == null ? `${firstYear}–${LAST_YEAR}` : `in ${year}`}
       </span>
       <strong className="total-sightings-value">
         {total.toLocaleString("en-US")}

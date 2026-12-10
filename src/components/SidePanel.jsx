@@ -88,6 +88,7 @@ export default function SidePanel({
           />
         ) : activeTab === "events" ? (
           <Events
+            sightings={sightings}
             year={year}
             onYearChange={handleYearChange}
           />

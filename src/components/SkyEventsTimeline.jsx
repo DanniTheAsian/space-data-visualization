@@ -1,8 +1,14 @@
 // Shown in the Events tab (Event.jsx).
 // Events live in src/data/skyEvents.json.
 
-import { useState } from "react";
-import skyEvents from "../data/skyEvents.json";
+import {
+  SKY_FIRST_YEAR,
+  SKY_LAST_YEAR,
+  eventsForMode,
+  findActiveEvent,
+  reportingEvent,
+  toFractionalYear,
+} from "../lib/skyEvents";
 import "./SkyEventsTimeline.css";
 
 // Two views of the same curated list. Clicking an event calls onYearChange,
@@ -24,17 +30,12 @@ const MODES = [
   },
 ];
 
-const FIRST_YEAR = 1993;
-const LAST_YEAR = 2025;
+const FIRST_YEAR = SKY_FIRST_YEAR;
+const LAST_YEAR = SKY_LAST_YEAR;
 const WIDTH = 360;
 const LEFT = 30;
 const RIGHT = 10;
 const MAX_EXCESS = 300;
-
-function toFractionalYear(date) {
-  const [year, month = 1, day = 1] = date.split("-").map(Number);
-  return year + (month - 1) / 12 + (day - 1) / 365;
-}
 
 function xScale(value) {
   return LEFT + ((value - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)) * (WIDTH - LEFT - RIGHT);
@@ -51,34 +52,25 @@ function activate(handler) {
   };
 }
 
-export default function SkyEventsTimeline({ year, onYearChange }) {
-  const [mode, setMode] = useState("peaks");
-  const [selectedId, setSelectedId] = useState(null);
-
+// mode, selectedId and the setters come from the Events tab, which shares them
+// with the sightings chart above the timeline.
+export default function SkyEventsTimeline({
+  year,
+  mode,
+  onModeChange,
+  selectedId,
+  onChoose,
+}) {
   const modeInfo = MODES.find((option) => option.id === mode);
-  const reporting = skyEvents.find((event) => event.kind === "reporting");
-  const events = skyEvents.filter((event) =>
-    event.kind !== "reporting" &&
-    (mode === "peaks" ? event.peakRank != null : event.media)
-  );
+  const reporting = reportingEvent;
+  const events = eventsForMode(mode);
   const listEvents =
     mode === "peaks"
       ? [...events].sort((a, b) => a.peakRank - b.peakRank)
       : [reporting, ...events].sort((a, b) => a.date.localeCompare(b.date));
 
-  // The card follows the shared year: a clicked event stays selected while its
-  // year is shown; otherwise the first event in the current year is shown.
-  const selected = skyEvents.find((event) => event.id === selectedId);
-  const visible = [reporting, ...events];
-  const activeEvent =
-    (selected && selected.year === Number(year) && visible.includes(selected) && selected) ||
-    visible.find((event) => event.year === Number(year)) ||
-    null;
-
-  function choose(event) {
-    setSelectedId(event.id);
-    onYearChange?.(event.year);
-  }
+  const activeEvent = findActiveEvent(mode, selectedId, year);
+  const choose = onChoose;
 
   const height = mode === "peaks" ? 170 : 92;
   const baseline = mode === "peaks" ? height - 22 : 42;
@@ -98,7 +90,7 @@ export default function SkyEventsTimeline({ year, onYearChange }) {
             key={option.id}
             type="button"
             className={`sky-events__view ${mode === option.id ? "is-active" : ""}`}
-            onClick={() => setMode(option.id)}
+            onClick={() => onModeChange(option.id)}
             aria-pressed={mode === option.id}
           >
             {option.label}

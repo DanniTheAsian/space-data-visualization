@@ -1,18 +1,57 @@
+import { useState } from "react";
+
+import { findActiveEvent, visibleEventsForMode } from "../lib/skyEvents";
+import EventSightingsChart from "./EventSightingsChart";
 import SkyEventsTimeline from "./SkyEventsTimeline";
 
-// Events tab: curated events and sky phenomena for the shown year.
-export default function Events({ year, onYearChange }) {
+// Events tab: sightings over the years with the sky events marked on them,
+// and the sky events timeline. Both share the view and the selected event.
+export default function Events({ sightings = [], year, onYearChange }) {
+  const [mode, setMode] = useState("peaks");
+  const [selectedId, setSelectedId] = useState(null);
+
+  const events = visibleEventsForMode(mode);
+  const activeEvent = findActiveEvent(mode, selectedId, year);
+
+  // Picking an event selects it in both places and moves to its year
+  function choose(event) {
+    setSelectedId(event.id);
+    onYearChange?.(event.year);
+  }
+
   return (
     <>
-      <h2>Events / {year}</h2>
+      <h2>
+        <span className="header-year">{year}</span> - Events
+      </h2>
       <p style={{ fontSize: 12 }}>
         Events in UFO history and popular culture, and what was in the sky when
         UFO reports peaked.
       </p>
 
+      <h2>Sightings Over Time</h2>
+      <p style={{ fontSize: 12 }}>
+        Reported UFO sightings per year. The purple dots are the sky events
+        below, placed on the date they happened.
+      </p>
+      <EventSightingsChart
+        sightings={sightings}
+        year={year}
+        events={events}
+        activeEvent={activeEvent}
+        onChoose={choose}
+        onYearChange={onYearChange}
+      />
+
       {/*<HistoricalTimeline year={year} />*/}
 
-      <SkyEventsTimeline year={year} onYearChange={onYearChange} />
+      <SkyEventsTimeline
+        year={year}
+        mode={mode}
+        onModeChange={setMode}
+        selectedId={selectedId}
+        onChoose={choose}
+      />
     </>
   );
 }

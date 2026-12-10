@@ -6,11 +6,12 @@ export const LAST_YEAR = 2024;
 // panel's "All" uses FIRST_YEAR).
 export const MAP_FIRST_YEAR = 1950;
 
-// Sightings in one year, or in the whole period when year is null
-export function filterByPeriod(sightings, year) {
+// Sightings in one year, or in the whole period when year is null.
+// firstYear sets where the whole period starts (default FIRST_YEAR).
+export function filterByPeriod(sightings, year, firstYear = FIRST_YEAR) {
   return sightings.filter((sighting) => {
     const sightingYear = Number(sighting.year);
     if (year != null) return sightingYear === Number(year);
-    return sightingYear >= FIRST_YEAR && sightingYear <= LAST_YEAR;
+    return sightingYear >= firstYear && sightingYear <= LAST_YEAR;
   });
 }

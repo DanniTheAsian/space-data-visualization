@@ -98,20 +98,31 @@ export function populationSummary(rows, stateName, year) {
   };
 }
 
-// [{ level, pct }] in EDUCATION_LEVELS order
+// Census levels shown together as one bar: both "some college" levels become one
+const SOME_COLLEGE = "Some college, no degree";
+const LEVEL_GROUP = {
+  "Some college, less than 1 year": SOME_COLLEGE,
+  "Some college, 1 or more years, no degree": SOME_COLLEGE,
+};
+const groupOf = (level) => LEVEL_GROUP[level] ?? level;
+// Bar order: EDUCATION_LEVELS order with the merged levels as one entry
+const EDUCATION_GROUPS = [...new Set(EDUCATION_LEVELS.map(groupOf))];
+
+// [{ level, pct }] in EDUCATION_LEVELS order, "some college" levels merged
 export function educationBreakdown(educationRows, populationRows, stateName, year) {
-  const totals = new Map(EDUCATION_LEVELS.map((level) => [level, 0]));
+  const totals = new Map(EDUCATION_GROUPS.map((level) => [level, 0]));
 
   for (const row of educationRows) {
-    if (row.year !== year || !totals.has(row.education)) continue;
+    const group = groupOf(row.education);
+    if (row.year !== year || !totals.has(group)) continue;
     if (stateName ? row.state !== stateName : EXCLUDED_NAMES.has(row.state)) continue;
-    totals.set(row.education, totals.get(row.education) + row.education_estimate);
+    totals.set(group, totals.get(group) + row.education_estimate);
   }
 
   const population25 = populationSummary(populationRows, stateName, year)?.population25;
   if (!population25) return [];
 
-  return EDUCATION_LEVELS.map((level) => ({
+  return EDUCATION_GROUPS.map((level) => ({
     level,
     pct: percent(totals.get(level), population25),
   }));

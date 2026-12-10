@@ -126,8 +126,17 @@
 
 .modal-report-details p {
   margin: 0 0 6px;
+  /* Inset the text below the "Report Details" heading */
+  padding: 0 12px;
   font-size: 12px;
   line-height: 1.55;
+}
+/* Space above and below the text block as a whole, not between lines */
+.modal-report-details p:first-of-type {
+  padding-top: 8px;
+}
+.modal-report-details p:last-of-type {
+  padding-bottom: 8px;
 }
 
 /* Popup opened beside or below its point (see useSmartPopupPlacement in
@@ -172,6 +181,9 @@
 
 /* Popup close (x): purple on hover, like the other clickable things */
 .leaflet-container .ufo-leaflet-popup a.leaflet-popup-close-button {
+  /* Inset from the popup's rounded corner instead of sitting on the edge */
+  top: 8px;
+  right: 8px;
   color: var(--color-text-muted);
   border-radius: 6px;
   transition: color 0.15s ease, background 0.15s ease;

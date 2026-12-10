@@ -161,7 +161,7 @@ export default function ObservationChart({
             labelStyle={{ color: COLORS.text, fontWeight: 600 }}
             itemStyle={{ color: COLORS.text }}
             labelFormatter={(value) =>
-              compare ? value : showMonths ? `${value} ${year}` : `År ${value}`
+              compare ? value : showMonths ? `${value} ${year}` : `Year ${value}`
             }
           />
 
@@ -191,7 +191,7 @@ export default function ObservationChart({
           <Area
             type="monotone"
             dataKey="count"
-            name="Observationer"
+            name="Sightings"
             stroke={COLORS.accent}
             fill={COLORS.accent}
             fillOpacity={0.2}

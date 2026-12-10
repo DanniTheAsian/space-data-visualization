@@ -1,0 +1,139 @@
+.coincident-browser-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.coincident-clear-filters {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #9fe3ef;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.coincident-clear-filters:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Year histogram (single-series magnitude; one hue, no legend) ---------- */
+.coincident-histogram {
+  margin-bottom: 10px;
+}
+
+.coincident-histogram-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 46px;
+}
+
+.coincident-bar {
+  flex: 1 1 0;
+  min-width: 4px;
+  height: 8%;
+  padding: 0;
+  border: none;
+  border-radius: 3px 3px 0 0;
+  background: rgba(0, 229, 255, 0.35);
+  cursor: pointer;
+}
+
+.coincident-bar:hover {
+  background: rgba(0, 229, 255, 0.55);
+}
+
+.coincident-bar.is-active {
+  background: #00e5ff;
+  box-shadow: 0 0 6px rgba(0, 229, 255, 0.6);
+}
+
+.coincident-histogram-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #9daabe;
+}
+
+/* ---------- Shape filter chips (identity encoding -- shared palette with map markers) ---------- */
+.coincident-shape-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.coincident-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid #343b50;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #c3ccde;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.coincident-chip:hover {
+  border-color: #4a5270;
+}
+
+.coincident-chip.is-active {
+  border-color: #00e5ff;
+  background: rgba(0, 229, 255, 0.12);
+  color: #e8ebf3;
+}
+
+.coincident-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---------- Filtered list ---------- */
+.coincident-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.coincident-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 2px;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.coincident-list button:hover {
+  text-decoration: underline;
+}
+
+.coincident-list-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.coincident-empty {
+  color: #9daabe;
+  font-size: 12px;
+  padding: 8px 2px;
+}

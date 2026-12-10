@@ -185,6 +185,9 @@ export default function Geography({
                 onClick={() => setIsExpanded((open) => !open)}
               >
                 {isExpanded ? "Show less" : `Show all ${rows.length} states`}
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="geography-chevron">
+                  <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </button>
             </>
           )}

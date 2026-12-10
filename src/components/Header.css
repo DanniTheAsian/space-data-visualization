@@ -4,7 +4,7 @@
   z-index: 1000;
   left: 14px;
   bottom: 14px;
-  width: min(340px, calc(100% - 90px)); /* leave room for the zoom buttons */
+  width: min(290px, calc(100% - 90px)); /* leave room for the zoom buttons */
   background: #1d2332;
   border: 1px solid #576079;
   border-radius: 12px;
@@ -19,9 +19,9 @@
 .header-toggle {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  padding: 10px 14px 10px 12px;
+  padding: 7px 10px 7px 10px;
   cursor: pointer;
 }
 .header-toggle:hover { background: #262d3f; }
@@ -29,8 +29,8 @@
 .header-chevron-button {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: 7px;
@@ -42,7 +42,7 @@
 .header-chevron-button:focus-visible { outline: 2px solid #bba8f1; outline-offset: -2px; }
 
 .header-toggle img {
-  height: 40px;
+  height: 30px;
   width: auto;
   flex: 0 0 auto;
 }
@@ -50,29 +50,29 @@
 .header-toggle h1 {
   flex: 1;
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 0.95rem;
 }
 
 .header-chevron {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   transform: rotate(180deg); /* points up: the card opens upwards */
   transition: transform 0.2s ease;
 }
 .header.is-open .header-chevron { transform: none; }
 
 .header-description {
-  padding: 0 14px 12px;
+  padding: 0 10px 10px;
   border-top: 1px solid #343c52;
 }
 .header-description p {
-  margin: 10px 0 0;
-  font-size: 12px;
+  margin: 8px 0 0;
+  font-size: 11px;
   line-height: 1.5;
   color: #ccd3e0;
 }
 
 @media (max-width: 650px) {
   .header { left: 11px; bottom: 11px; }
-  .header-toggle img { height: 32px; }
+  .header-toggle img { height: 26px; }
 }

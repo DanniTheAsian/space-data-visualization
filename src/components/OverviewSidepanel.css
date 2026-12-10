@@ -5,3 +5,9 @@ h2 {
 p {
     color: var(--color-text);
 }
+
+/* Line under a section, separating it from the next one */
+.overview-divided {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--color-border);
+}

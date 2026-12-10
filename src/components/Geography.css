@@ -100,28 +100,48 @@
   padding-top: 4px;
 }
 
+/* Quiet text button with a chevron, same as "Show more" in the shape chart */
 .geography-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   width: 100%;
   margin-top: 12px;
-  padding: 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-raised);
-  color: var(--color-text);
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-text-muted);
   font: inherit;
+  font-size: 12px;
   cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
 }
 
 .geography-toggle:hover {
-  background: var(--color-hover);
+  background: var(--color-raised);
+  color: var(--color-text);
 }
 
 .geography-toggle:focus-visible {
   outline: 2px solid var(--color-primary-text);
+  outline-offset: -2px;
+}
+
+.geography-chevron {
+  width: 16px;
+  height: 16px;
+  transition: transform 200ms ease;
+}
+
+.geography-toggle[aria-expanded="true"] .geography-chevron {
+  transform: rotate(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .geography-more {
+  .geography-more,
+  .geography-chevron {
     transition: none;
   }
 }

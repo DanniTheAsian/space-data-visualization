@@ -43,10 +43,10 @@ export default function Header() {
       <div className="header-description" id="header-description" hidden={!open}>
         <p>
           Thousands of people across the United States report seeing something
-          unexplained in the sky every year. This dashboard looks at more than three
-          decades of UFO sightings: where and when they happen, what people say
-          they saw, and how the reports relate to events in the sky, popular
-          culture and the people who live there.
+          unexplained in the sky every year. This dashboard covers UFO sightings
+          from 1990 to 2024, seen through four lenses: an overview of the
+          reports, their geography, the events around them and the demography
+          of the places they come from.
         </p>
       </div>
     </header>

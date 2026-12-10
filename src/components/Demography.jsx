@@ -116,32 +116,6 @@ function educationDomain(byYear) {
   ];
 }
 
-// Pearson's r between education and sightings. Only used to pick the sentence below.
-function correlation(points) {
-  const n = points.length;
-  if (n < 3) return null;
-  const meanX = points.reduce((s, p) => s + p.bachelorPct, 0) / n;
-  const meanY = points.reduce((s, p) => s + p.rate, 0) / n;
-  let sxy = 0, sxx = 0, syy = 0;
-  for (const p of points) {
-    sxy += (p.bachelorPct - meanX) * (p.rate - meanY);
-    sxx += (p.bachelorPct - meanX) ** 2;
-    syy += (p.rate - meanY) ** 2;
-  }
-  return sxx === 0 || syy === 0 ? null : sxy / Math.sqrt(sxx * syy);
-}
-
-// The pattern in the dots in plain words (thresholds: 0.1 / 0.3 / 0.5)
-function describeConnection(r) {
-  if (r == null) return null;
-  const size = Math.abs(r);
-  if (size < 0.1) return "No clear connection: states with more college graduates do not report more or fewer sightings.";
-  const direction = r > 0 ? "more" : "fewer";
-  if (size < 0.3) return `Only a weak connection: states with more college graduates report slightly ${direction} sightings, with many exceptions.`;
-  if (size < 0.5) return `Some connection: states with more college graduates tend to report ${direction} sightings.`;
-  return `A clear connection: states with more college graduates report ${direction} sightings.`;
-}
-
 // Sightings per 100k for one state, or for the 50 states together
 function areaRate(rates, stateId) {
   if (stateId) return rates.get(stateId)?.rate ?? null;
@@ -293,7 +267,6 @@ export default function Demography({
       year == null ? averagePoints(yearlyPoints) : yearlyPoints.get(year) ?? [];
     return {
       points,
-      summary: describeConnection(correlation(points)),
       xDomain: educationDomain(yearlyPoints),
     };
   }, [yearlyPoints, year]);
@@ -341,7 +314,7 @@ export default function Demography({
         />
       </div>
 
-      <section className="demography-education">
+      <section className="demography-divided">
         <h2>Education Level</h2>
         <p className="demography-intro">
           Highest level of education completed, as a share of residents aged 25+.
@@ -353,7 +326,7 @@ export default function Demography({
         )}
       </section>
 
-      <section>
+      <section className="demography-divided">
         <h2>Education vs. Sightings</h2>
         <p className="demography-intro">
           Each dot is one of the 50 states ({groupPeriod}). Further right means more
@@ -363,9 +336,6 @@ export default function Demography({
           <NoData text={noDataText} chart />
         ) : (
           <>
-            {scatter.summary && (
-              <p className="demography-correlation">{scatter.summary}</p>
-            )}
             <div className="demography-chart">
               <ResponsiveContainer width="100%" height="100%">
                 <ScatterChart margin={{ top: 10, right: 12, bottom: 18, left: 6 }}>

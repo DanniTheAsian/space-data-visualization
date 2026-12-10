@@ -29,7 +29,7 @@ export default function Overview({ sightings, stateName, year, compare = null, o
         onYearChange={onYearChange}
       />
 
-      <div>
+      <div className="overview-divided">
         <h2>Shape Distribution</h2>
 
         <p style={{ fontSize: 12}}>

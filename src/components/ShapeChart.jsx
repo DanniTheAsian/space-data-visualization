@@ -128,6 +128,9 @@ export default function ShapeChart({ sightings = [], year, compare = null }) {
             onClick={() => setIsExpanded((open) => !open)}
           >
             {isExpanded ? "Show less" : "Show more"}
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="shape-chart-chevron">
+              <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
         </>
       )}

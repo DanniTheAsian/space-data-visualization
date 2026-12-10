@@ -104,7 +104,11 @@ export default function StateLayer({
     }).addTo(map);
 
     // Clicking outside the states (e.g. the water) clears the selection.
-    function handleMapClick() {
+    function handleMapClick(e) {
+      // A click on a popup button that removes the popup content (e.g. picking
+      // a sighting in a cluster list) still reaches the map, but from an
+      // element no longer on the page. That is not a click on the map.
+      if (e.originalEvent?.target?.isConnected === false) return;
       onDeselect?.();
     }
     if (selectedId) map.on("click", handleMapClick);

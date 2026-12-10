@@ -1,28 +1,21 @@
-// Pure, DOM-free settlement-type aggregation helpers (GHS-SMOD classification,
-// see sighting-context-settlement/METHODOLOGY.md in the source project). Used
-// both by scripts/build-settlement-lookup.js (to build the compact per-id
-// lookup) and by SettlementChart.jsx (to aggregate whatever sightings the
-// existing period/state filters already produced) -- kept dependency-free so
-// both sides can be unit tested with the project's plain `node --test` runner.
+// Pure, DOM-free settlement-type aggregation helpers (three-category GHS-SMOD
+// classification, see scripts/SETTLEMENT-3TIER.md). Used both by
+// scripts/build-settlement-lookup.js (to build the compact per-id lookup) and
+// by SettlementChart.jsx (to aggregate whatever sightings the existing
+// period/state filters already produced) -- kept dependency-free so both sides
+// can be unit tested with the project's plain `node --test` runner.
 
-// The 5 categories the chart displays, in no particular order here -- display
-// order is sorted by count at render time, not fixed.
-export const SETTLEMENT_TIERS = ['urban_centre', 'urban', 'suburban', 'rural', 'mixed'];
+// The 3 categories the chart displays (GHS-SMOD 22/23/30, 21, 11-13), in no
+// particular order here -- display order is sorted by count at render time.
+// There is no "mixed" category: each sighting gets the most common category
+// among the land pixels around it (plurality rule).
+export const SETTLEMENT_TIERS = ['urban', 'suburban', 'rural'];
 
 export const SETTLEMENT_LABELS = {
-  urban_centre: 'Urban centre',
   urban: 'Urban',
   suburban: 'Suburban',
   rural: 'Rural',
-  mixed: 'Mixed settlement types',
 };
-
-// "Mixed settlement types" is this project's own uncertainty label (the
-// existing 5x5-window/60%-dominance rule didn't clear that threshold), not an
-// official GHS-SMOD category -- shown as a short tooltip next to that row.
-export const MIXED_SETTLEMENT_EXPLANATION =
-  'This area contains several settlement types, with no single type clearly ' +
-  'dominating, per our classification’s 60% dominance threshold.';
 
 // Builds the compact `{id: tierCode}` lookup used at runtime, restricted
 // strictly to `integratedIds` -- never assumes every id in `settlementById`
@@ -90,14 +83,13 @@ export function rankSettlementTiers(aggregate) {
     .sort((a, b) => b.count - a.count);
 }
 
-// The chart shows three groups: the two urban tiers together, suburban and
-// rural together, and mixed. Fixed order (it is also the colour order), so a
-// group keeps its colour whatever the counts are.
-export const SETTLEMENT_GROUPS = [
-  { key: 'urban', label: 'Urban', tiers: ['urban_centre', 'urban'] },
-  { key: 'suburban_rural', label: 'Suburban & rural', tiers: ['suburban', 'rural'] },
-  { key: 'mixed', label: 'Mixed settlement types', tiers: ['mixed'] },
-];
+// The chart shows the three categories, one group each. Fixed order (it is
+// also the colour order), so a group keeps its colour whatever the counts are.
+export const SETTLEMENT_GROUPS = SETTLEMENT_TIERS.map((tier) => ({
+  key: tier,
+  label: SETTLEMENT_LABELS[tier],
+  tiers: [tier],
+}));
 
 // [{ key, label, count }] in SETTLEMENT_GROUPS order.
 export function groupSettlementTiers(aggregate) {

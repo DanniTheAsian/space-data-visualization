@@ -56,8 +56,8 @@ function useSkyData(date) {
   return state;
 }
 
-// Settlement classification (GHS-SMOD, sighting-context-settlement/) -- a
-// geography label, not a measured light-pollution value. Shown once, in the
+// Settlement category (GHS-SMOD, three categories -- see
+// scripts/SETTLEMENT-3TIER.md) -- a geography label, not a measured light-pollution value. Shown once, in the
 // header's "Geography" row -- never duplicated inside Astronomical Context.
 function useSettlementData(date) {
   const [state, setState] = useState({ settlement: null, loading: false });
@@ -69,9 +69,9 @@ function useSettlementData(date) {
       return () => { live = false; };
     }
     const year = date.slice(0, 4);
-    cachedManifest('data/sighting-context/settlement/manifest.json').then((manifest) =>
+    cachedManifest('data/sighting-context/settlement3/manifest.json').then((manifest) =>
       (manifest?.years ?? []).map(String).includes(year)
-        ? cachedJson(`data/sighting-context/settlement/${year}.json`)
+        ? cachedJson(`data/sighting-context/settlement3/${year}.json`)
         : null
     ).then((settlementFile) => {
       if (live) setState({ settlement: settlementFile, loading: false });
@@ -191,22 +191,15 @@ function useLaunchCatalog(date) {
 }
 
 // Settlement classification is a geography label (GHS-SMOD), never a
-// measured light-pollution value -- shown once, in the header. "Mixed
-// settlement types" is this project's own uncertainty label (the window
-// didn't clear the existing 60% dominance threshold), not an official
-// GHS-SMOD category -- see sighting-context-settlement/METHODOLOGY.md.
+// measured light-pollution value -- shown once, in the header. Three
+// categories only (plurality rule, no "mixed") -- see
+// scripts/SETTLEMENT-3TIER.md.
 const SETTLEMENT_LABEL_SIMPLE = {
-  'urban_centre': 'Urban centre',
   'urban': 'Urban',
   'suburban': 'Suburban',
   'rural': 'Rural',
-  'mixed': 'Mixed settlement types',
   'water': 'Water',
 };
-
-const MIXED_SETTLEMENT_EXPLANATION =
-  'The surrounding area contains several settlement types, with no single type clearly ' +
-  'dominating. The exact witness location is unknown.';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -267,7 +260,6 @@ export default function SightingWindow({ sighting }) {
   const cityState = [sighting.city, sighting.state].filter(Boolean).join(', ') || 'Unknown location';
   const stateFullName = US_STATE_NAMES[sighting.state] ?? null;
   const location = stateFullName ? `${cityState} (${stateFullName})` : cityState;
-  const isMixedSettlement = settlementRecord?.status === 'classified' && settlementRecord?.simplified === 'mixed';
   const settlementTypeLabel = settlementRecord?.status === 'classified'
     ? SETTLEMENT_LABEL_SIMPLE[settlementRecord.simplified] ?? null
     : null;
@@ -297,11 +289,6 @@ export default function SightingWindow({ sighting }) {
             <span>Settlement type</span>
             <strong>
               {settlementTypeLabel}
-              {isMixedSettlement && (
-                <span className="modal-info-icon" tabIndex={0} role="img"
-                  aria-label={`Mixed settlement types: ${MIXED_SETTLEMENT_EXPLANATION}`}
-                  title={MIXED_SETTLEMENT_EXPLANATION}>ⓘ</span>
-              )}
             </strong>
           </div>
         )}

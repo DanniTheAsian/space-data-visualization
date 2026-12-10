@@ -2,22 +2,19 @@ import { useEffect, useMemo, useState } from "react";
 
 import { filterByPeriod } from "../lib/period";
 import { filterByState } from "../lib/stateCounts";
-import {
-  aggregateBySettlement,
-  groupSettlementTiers,
-  MIXED_SETTLEMENT_EXPLANATION,
-} from "../lib/settlementStats";
+import { aggregateBySettlement, groupSettlementTiers } from "../lib/settlementStats";
 import "./SettlementChart.css";
 
-// The compact {id: tierCode} lookup (scripts/build-settlement-lookup.js),
+// The compact {id: category} lookup (scripts/build-settlement-lookup.js),
 // fetched once -- not the full per-year classification files, which carry
-// far more than this chart needs and would be ~19MB combined across years.
+// far more than this chart needs.  Three categories only (Urban / Suburban /
+// Rural, plurality rule) -- see scripts/SETTLEMENT-3TIER.md.
 function useSettlementLookup() {
   const [state, setState] = useState({ lookup: null, error: false });
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${import.meta.env.BASE_URL}data/sighting-context/settlement-by-id.json`, {
+    fetch(`${import.meta.env.BASE_URL}data/sighting-context/settlement3-by-id.json`, {
       signal: controller.signal,
     })
       .then((response) => {
@@ -42,8 +39,8 @@ function useSettlementLookup() {
 // cyan edge), and the two purples used for bars and selections.
 const GROUP_STYLES = {
   urban: { fill: "color-mix(in srgb, var(--color-accent) 55%, transparent)", stroke: "var(--color-accent)" },
-  suburban_rural: { fill: "var(--color-primary)", stroke: "none" },
-  mixed: { fill: "var(--color-primary-light)", stroke: "none" },
+  suburban: { fill: "var(--color-primary)", stroke: "none" },
+  rural: { fill: "var(--color-primary-light)", stroke: "none" },
 };
 
 // Donut geometry (SVG units = px)
@@ -70,7 +67,7 @@ function ringSegment(a0, a1) {
   ].join(" ");
 }
 
-// Sightings split into Urban / Suburban & rural / Mixed as a donut, with the
+// Sightings split into Urban / Suburban / Rural as a donut, with the
 // classified total in the middle; hovering a segment or legend row shows
 // that group's count and share there instead.
 function SettlementDonut({ groups, total }) {
@@ -144,20 +141,7 @@ function SettlementDonut({ groups, total }) {
                 border: GROUP_STYLES[g.key].stroke === "none" ? "none" : `1px solid ${GROUP_STYLES[g.key].stroke}`,
               }}
             />
-            <span className="settlement-donut-name">
-              {g.label}
-              {g.key === "mixed" && (
-                <span
-                  className="settlement-chart-info"
-                  tabIndex={0}
-                  role="img"
-                  aria-label={MIXED_SETTLEMENT_EXPLANATION}
-                  title={MIXED_SETTLEMENT_EXPLANATION}
-                >
-                  ⓘ
-                </span>
-              )}
-            </span>
+            <span className="settlement-donut-name">{g.label}</span>
             <span className="settlement-donut-count">{g.count.toLocaleString("en-US")}</span>
             <span className="settlement-donut-pct">{fmtPct(g.count)}</span>
           </li>
@@ -167,7 +151,7 @@ function SettlementDonut({ groups, total }) {
   );
 }
 
-// "Sightings by settlement type" -- Urban / Suburban & rural / Mixed,
+// "Sightings by settlement type" -- Urban / Suburban / Rural,
 // responding to the same period (year or All) and state filters as the rest
 // of the Geography tab, including a state selected via the map, a direct
 // click on a state row, or the location search bar (all three already funnel

@@ -193,9 +193,6 @@ export default function SettlementChart({ allSightings = [], year = null, select
     );
   }
 
-  const unavailable = aggregate.excludedPre1975 + aggregate.excludedWater + aggregate.noData;
-  const coveragePct = aggregate.total > 0 ? (aggregate.classified / aggregate.total) * 100 : 0;
-
   return (
     <div className="settlement-chart">
       <h3>Sightings by settlement type</h3>
@@ -206,17 +203,6 @@ export default function SettlementChart({ allSightings = [], year = null, select
         <p>None of these sightings have a settlement classification.</p>
       ) : (
         <SettlementDonut groups={groups} total={aggregate.classified} />
-      )}
-
-      {aggregate.total > 0 && (
-        <p className="settlement-chart-note">
-          {aggregate.classified.toLocaleString("en-US")} of{" "}
-          {aggregate.total.toLocaleString("en-US")} observations classified ({coveragePct.toFixed(1)}%).
-          {aggregate.excludedPre1975 > 0 &&
-            ` ${aggregate.excludedPre1975.toLocaleString("en-US")} predate 1975 classification coverage.`}
-          {unavailable - aggregate.excludedPre1975 > 0 &&
-            ` ${(unavailable - aggregate.excludedPre1975).toLocaleString("en-US")} have no settlement classification available.`}
-        </p>
       )}
     </div>
   );

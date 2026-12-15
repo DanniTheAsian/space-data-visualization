@@ -24,6 +24,8 @@
 .activity-heatmap-cell {
   height: 22px;
   border-radius: 2px;
+  /* Fade to the new shade when the year changes */
+  transition: background-color 300ms ease;
 }
 
 .activity-heatmap-cell:hover {

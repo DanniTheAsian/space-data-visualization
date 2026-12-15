@@ -215,13 +215,13 @@
 }
 
 .mini-play-button {
-  background: var(--color-primary);
-  border-color: var(--color-primary-light);
+  background: var(--color-primary-strong);
+  border-color: var(--color-primary-strong-border);
   color: var(--color-on-primary);
 }
 
 .mini-play-button:hover {
-  background: var(--color-primary-hover);
+  background: var(--color-primary-strong-hover);
 }
 
 .slider-settings-button:hover,
@@ -340,8 +340,8 @@
 }
 
 .speed-button.active {
-  background: var(--color-primary);
-  border-color: var(--color-primary-light);
+  background: var(--color-primary-strong);
+  border-color: var(--color-primary-strong-border);
   color: var(--color-on-primary);
   font-weight: 600;
 }

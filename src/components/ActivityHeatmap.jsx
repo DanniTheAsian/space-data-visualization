@@ -28,8 +28,10 @@ function countByDayAndHour(sightings) {
 }
 
 const DEFAULT_COLOR = "var(--color-accent)";
-// First compared year purple, second cyan, as in the other charts
+// First compared year purple, second amber, as in the other charts
 const COMPARE_COLORS = [FROM_COLOR, TO_COLOR];
+// Cells use a bright, saturated purple so it stands out like the amber
+const COMPARE_CELL_COLORS = ["var(--color-primary-vivid)", TO_COLOR];
 
 function cellColor(count, max, color = DEFAULT_COLOR) {
   if (count === 0) return "var(--color-card)";
@@ -149,14 +151,14 @@ function CompareHeatmaps({ sightings, compare }) {
           <HeatmapGrid
             counts={counts}
             max={max}
-            color={COMPARE_COLORS[i]}
+            color={COMPARE_CELL_COLORS[i]}
             label={`Sightings by weekday and hour in ${year}. Peak: ${cellText(peak)}`}
             onHover={setHovered}
           />
         </div>
       ))}
 
-      <Legend max={max} colors={COMPARE_COLORS} />
+      <Legend max={max} colors={COMPARE_CELL_COLORS} />
     </div>
   );
 }

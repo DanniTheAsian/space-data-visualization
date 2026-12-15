@@ -26,6 +26,7 @@ import SightingWindow from "./SightingWindow";
 import CoincidentSightingsBrowser from "./CoincidentSightingsBrowser";
 import "./SightingPopup.css";
 import StateLayer, { stateBounds } from "./StateLayer";
+import { COLORS } from "../theme";
 
 // Static for the lifetime of the module -- US_STATES never changes at
 // runtime, so this lookup (searched-state name -> Danni's FIPS state id)
@@ -870,10 +871,10 @@ function ClusteredSightings({ sightings, onSelect, nuforcById, focusRequest, dup
           center={activePopup.position}
           radius={APPROX_LOCATION_RADIUS_M}
           pathOptions={{
-            color: '#00e5ff',
+            color: COLORS.accent,
             weight: 1.5,
             dashArray: '6 6',
-            fillColor: '#00e5ff',
+            fillColor: COLORS.accent,
             fillOpacity: 0.08,
           }}
           interactive={false}

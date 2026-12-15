@@ -53,7 +53,7 @@
   background: var(--color-primary-light);
 }
 
-/* Selected: the cyan highlight used across the app */
+/* Selected: the amber highlight used across the app */
 .coincident-bar.is-active {
   background: var(--color-accent);
   box-shadow: 0 0 6px color-mix(in srgb, var(--color-accent) 60%, transparent);
@@ -94,7 +94,7 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary-light) 25%, transparent);
 }
 
-/* A filter is on: cyan edge, like other selected filters */
+/* A filter is on: amber edge, like other selected filters */
 .coincident-shape-select.is-active {
   border-color: var(--color-accent);
 }

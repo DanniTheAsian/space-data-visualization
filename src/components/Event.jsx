@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { findActiveEvent, visibleEventsForMode } from "../lib/skyEvents";
+import { SKY_EVENT_MODES, findActiveEvent, visibleEventsForMode } from "../lib/skyEvents";
 import EventSightingsChart from "./EventSightingsChart";
 import SkyEventsTimeline from "./SkyEventsTimeline";
 
@@ -29,6 +29,21 @@ export default function Events({ sightings = [], year, onYearChange }) {
         UFO reports peaked.
       </p>
 
+      {/* The view applies to both the chart and the timeline below */}
+      <div className="sky-events__views" role="group" aria-label="Choose events view">
+        {SKY_EVENT_MODES.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            className={`sky-events__view ${mode === option.id ? "is-active" : ""}`}
+            onClick={() => setMode(option.id)}
+            aria-pressed={mode === option.id}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
       <h2>Sightings Over Time</h2>
       <p style={{ fontSize: 12 }}>
         Reported UFO sightings per year. The purple dots are the sky events
@@ -48,7 +63,6 @@ export default function Events({ sightings = [], year, onYearChange }) {
       <SkyEventsTimeline
         year={year}
         mode={mode}
-        onModeChange={setMode}
         selectedId={selectedId}
         onChoose={choose}
       />

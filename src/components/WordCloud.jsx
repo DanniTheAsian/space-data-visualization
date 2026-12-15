@@ -12,7 +12,7 @@ const colors = [
   COLORS.shapeTriangle,
   COLORS.shapeCircle,
   COLORS.warm,
-  COLORS.highlight,
+  COLORS.primaryVivid,
 ];
 
 const stopWords = new Set([

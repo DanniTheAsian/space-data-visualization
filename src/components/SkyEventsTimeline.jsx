@@ -4,31 +4,13 @@
 import {
   SKY_FIRST_YEAR,
   SKY_LAST_YEAR,
+  SKY_EVENT_MODES as MODES,
   eventsForMode,
   findActiveEvent,
   reportingEvent,
   toFractionalYear,
 } from "../lib/skyEvents";
 import "./SkyEventsTimeline.css";
-
-// Two views of the same curated list. Clicking an event calls onYearChange,
-// so the map, the observations chart and the other views follow the same year.
-const MODES = [
-  {
-    id: "peaks",
-    label: "Biggest peaks",
-    title: "Biggest peaks",
-    subtitle:
-      "Nights with the most extra UFO reports in the US compared with a normal day. What was in the sky at the same time is not proof of the cause.",
-  },
-  {
-    id: "media",
-    label: "Sky phenomena & media stories",
-    title: "Sky phenomena and media stories",
-    subtitle:
-      "Selected episodes where Americans saw something in the sky, and how much UFO reports rose at the same time. Coinciding in time is not evidence of a connection.",
-  },
-];
 
 const FIRST_YEAR = SKY_FIRST_YEAR;
 const LAST_YEAR = SKY_LAST_YEAR;
@@ -52,12 +34,11 @@ function activate(handler) {
   };
 }
 
-// mode, selectedId and the setters come from the Events tab, which shares them
-// with the sightings chart above the timeline.
+// mode, selectedId and onChoose come from the Events tab, which shares them
+// with the sightings chart above the timeline. The view buttons live there too.
 export default function SkyEventsTimeline({
   year,
   mode,
-  onModeChange,
   selectedId,
   onChoose,
 }) {
@@ -83,20 +64,6 @@ export default function SkyEventsTimeline({
       <span className="sky-events__eyebrow">Sky events</span>
       <h3>{modeInfo.title}</h3>
       <p className="sky-events__subtitle">{modeInfo.subtitle}</p>
-
-      <div className="sky-events__views" role="group" aria-label="Choose sky events view">
-        {MODES.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            className={`sky-events__view ${mode === option.id ? "is-active" : ""}`}
-            onClick={() => onModeChange(option.id)}
-            aria-pressed={mode === option.id}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
 
       <svg
         className="sky-events__chart"

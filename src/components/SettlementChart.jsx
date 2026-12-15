@@ -35,8 +35,8 @@ function useSettlementLookup() {
 }
 
 // Colour per group, fixed (never by rank), from the app's own palette: the
-// cyan accent drawn like the highlighted bars elsewhere (see-through fill +
-// cyan edge), and the two purples used for bars and selections.
+// amber accent drawn like the highlighted bars elsewhere (see-through fill +
+// amber edge), and the two purples used for bars and selections.
 const GROUP_STYLES = {
   urban: { fill: "color-mix(in srgb, var(--color-accent) 55%, transparent)", stroke: "var(--color-accent)" },
   suburban: { fill: "var(--color-primary)", stroke: "none" },

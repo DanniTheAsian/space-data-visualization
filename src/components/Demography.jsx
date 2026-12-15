@@ -206,7 +206,7 @@ function EducationBars({ rows }) {
           </span>
           <div aria-hidden="true">
             <div
-              className={pct === maxPct ? "demography-bar is-highest" : "demography-bar"}
+              className="demography-bar"
               style={{ width: `${maxPct > 0 ? ((pct ?? 0) / maxPct) * 100 : 0}%` }}
             />
           </div>

@@ -58,6 +58,6 @@
 }
 
 .nav button[aria-current="true"] {
-    background: var(--color-primary);
+    background: var(--color-primary-strong);
     font-weight: bold;
 }

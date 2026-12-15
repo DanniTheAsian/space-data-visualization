@@ -1,3 +1,11 @@
+/* People who ask for less motion get instant changes everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
 body {
   margin: 0;
   background: var(--color-bg);

@@ -167,14 +167,14 @@ export default function ObservationChart({
 
           {compare ? (
             <>
+              {/* Lines only: two overlapping fills would muddy each other */}
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Area
                 type="monotone"
                 dataKey="from"
                 name={String(compare.from)}
                 stroke={FROM_COLOR}
-                fill={FROM_COLOR}
-                fillOpacity={0.15}
+                fill="none"
                 isAnimationActive={false}
               />
               <Area
@@ -182,8 +182,7 @@ export default function ObservationChart({
                 dataKey="to"
                 name={String(compare.to)}
                 stroke={TO_COLOR}
-                fill={TO_COLOR}
-                fillOpacity={0.15}
+                fill="none"
                 isAnimationActive={false}
               />
             </>

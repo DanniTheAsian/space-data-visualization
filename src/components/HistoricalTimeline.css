@@ -151,8 +151,8 @@
 
 .historical-timeline__view.is-active {
   color: var(--color-on-primary);
-  background: var(--color-primary);
-  border-color: var(--color-primary-light);
+  background: var(--color-primary-strong);
+  border-color: var(--color-primary-strong-border);
   font-weight: 700;
 }
 

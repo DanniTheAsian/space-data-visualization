@@ -83,7 +83,7 @@ function StateRows({ rows, startRank, maxValue, format, selectedId, onSelect }) 
 
               <span aria-hidden="true">
                 <span
-                  className={startRank + i === 1 ? "geography-bar is-highest" : "geography-bar"}
+                  className="geography-bar"
                   style={{ width: width(row.value) }}
                 />
               </span>

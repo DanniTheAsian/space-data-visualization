@@ -11,6 +11,7 @@ export const COLORS = {
   hover: "#393451",
   border: "#41445c",
   borderStrong: "#555c73",
+  borderHover: "#7d849b", // grey outline on a hovered state on the map
 
   // Text
   text: "#e5e7eb",
@@ -19,18 +20,25 @@ export const COLORS = {
   onPrimary: "#ffffff",
 
   // Primary (purple): buttons, sliders, selected items
-  primary: "#7548b8",
-  primaryHover: "#8960c7",
-  primaryLight: "#b794f4",
-  primaryText: "#c4a2ff",
-  primaryBorder: "#65558d",
-  primarySoft: "#302744",
-  primarySoftHover: "#46355f",
-  onPrimarySoft: "#eee4ff",
+  primary: "#8b3dff",
+  primaryHover: "#9d5cff",
+  // Muted purple for selected buttons, behind white text: 7.7:1 and 8.9:1,
+  // meets WCAG AAA. Less saturated than primary so it is easy on the eyes.
+  primaryStrong: "#5e40a0",
+  primaryStrongHover: "#55388f",
+  primaryStrongBorder: "#8a74c0",
+  primaryLight: "#c77dff",
+  primaryPale: "#e9d5ff", // almost white purple: selected state on the map
+  primaryText: "#d08cff",
+  primaryVivid: "#cc66ff", // bright, saturated purple for charts next to the amber
+  primaryBorder: "#7a4fd6",
+  primarySoft: "#34205a",
+  primarySoftHover: "#4a2c80",
+  onPrimarySoft: "#f1e6ff",
 
-  // Accent (cyan): charts, sighting popup, word cloud
-  accent: "#00e5ff",
-  accentSoft: "#8cdcf5",
+  // Accent (amber): charts, sighting popup, word cloud, selections
+  accent: "#ffbf00",
+  accentSoft: "#ffd966",
   onAccent: "#000000",
   highlight: "#ff7a1a",
   warm: "#fff27a",

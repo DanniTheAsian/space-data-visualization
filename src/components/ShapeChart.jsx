@@ -52,9 +52,7 @@ function ShapeRows({ rows, maxCount }) {
 
           <div aria-hidden="true">
             <div
-              className={
-                count === maxCount ? "shape-chart-bar is-highest" : "shape-chart-bar"
-              }
+              className="shape-chart-bar"
               style={{ width: `${(count / maxCount) * 100}%` }}
             />
           </div>

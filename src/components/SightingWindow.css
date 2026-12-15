@@ -138,6 +138,10 @@
 .modal-report-details p:last-of-type {
   padding-bottom: 8px;
 }
+/* Softer corners than the 999px pill .sc3-meta uses elsewhere */
+.modal-report-details .sc3-meta {
+  border-radius: 6px;
+}
 
 /* Popup opened beside or below its point (see useSmartPopupPlacement in
    UfoMap.jsx): drop the 20px tip margin Leaflet reserves below the box and

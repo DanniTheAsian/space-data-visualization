@@ -10,8 +10,10 @@ import { per100k, rateColor, stateSummary } from "../lib/statePopulation";
 const STATE_PANE = "states";
 
 const BORDER = { color: "#ffffff", weight: 1, opacity: 0.35 };
-const HOVER_BORDER = { weight: 2, opacity: 1 };
-const SELECTED_BORDER = { color: COLORS.accent, weight: 3, opacity: 1 };
+// Grey on hover, darker than the near-white selected outline
+const HOVER_BORDER = { color: COLORS.borderHover, weight: 2, opacity: 1 };
+// Almost white purple, so the selected state stands out against the map
+const SELECTED_BORDER = { color: COLORS.primaryPale, weight: 3, opacity: 1 };
 
 // Bounds of a state. Alaska's islands cross the 180° meridian, so points with a
 // positive longitude are skipped; otherwise its bounds would span the whole world.

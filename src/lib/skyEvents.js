@@ -39,3 +39,22 @@ export function findActiveEvent(mode, selectedId, year) {
     null
   );
 }
+
+// Two views of the same curated list, chosen at the top of the Events tab.
+// The view decides which events the sightings chart and the timeline show.
+export const SKY_EVENT_MODES = [
+  {
+    id: "peaks",
+    label: "Biggest peaks",
+    title: "Biggest peaks",
+    subtitle:
+      "Nights with the most extra UFO reports in the US compared with a normal day. What was in the sky at the same time is not proof of the cause.",
+  },
+  {
+    id: "media",
+    label: "Sky phenomena & media stories",
+    title: "Sky phenomena and media stories",
+    subtitle:
+      "Selected episodes where Americans saw something in the sky, and how much UFO reports rose at the same time. Coinciding in time is not evidence of a connection.",
+  },
+];

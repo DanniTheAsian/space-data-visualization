@@ -53,8 +53,8 @@
 }
 
 .compare-toggle-switch[aria-checked="true"] .compare-toggle-track {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
+  border-color: var(--color-primary-strong);
+  background: var(--color-primary-strong);
 }
 
 .compare-toggle-switch[aria-checked="true"] .compare-toggle-thumb {

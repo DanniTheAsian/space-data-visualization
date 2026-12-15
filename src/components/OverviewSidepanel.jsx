@@ -4,7 +4,16 @@ import "./OverviewSidepanel.css";
 import ShapeChart from "./ShapeChart";
 import TotalSightings from "./TotalSightings";
 
-export default function Overview({ sightings, stateName, year, compare = null, onYearChange }) {
+export default function Overview({
+  sightings,
+  allShapeSightings,
+  selectedShape = null,
+  onShapeSelect,
+  stateName,
+  year,
+  compare = null,
+  onYearChange,
+}) {
   // The period the numbers below cover, shown first in the header
   const periodLabel = compare
     ? `${compare.from} vs ${compare.to}`
@@ -37,7 +46,13 @@ export default function Overview({ sightings, stateName, year, compare = null, o
           lights and fireballs to triangles and disks.
         </p>
 
-        <ShapeChart year={year} compare={compare} sightings={sightings} />
+        <ShapeChart
+          year={year}
+          compare={compare}
+          sightings={allShapeSightings}
+          selectedShape={selectedShape}
+          onShapeSelect={onShapeSelect}
+        />
       </div>
 
       <div>

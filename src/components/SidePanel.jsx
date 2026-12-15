@@ -12,6 +12,10 @@ import Overview from "./OverviewSidepanel";
 export default function SidePanel({
   sightings,
   allSightings,
+  // The selected state's sightings of every shape, for the shape chart
+  allShapeSightings,
+  selectedShape = null,
+  onShapeSelect,
   year,
   selectedState = null,
   onStateSelect,
@@ -64,6 +68,9 @@ export default function SidePanel({
         {activeTab === "overview" ? (
           <Overview
             sightings={sightings}
+            allShapeSightings={allShapeSightings}
+            selectedShape={selectedShape}
+            onShapeSelect={onShapeSelect}
             stateName={selectedState?.name}
             year={periodYear}
             compare={compare}

@@ -1,8 +1,10 @@
-/* Selected state and year at the right end of the map toolbar; same look as
+/* Selected state, year and shape at the right end of the map toolbar; same look as
    the search field and year picker. */
 .map-filters {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
   margin-left: auto;
 }
@@ -24,6 +26,11 @@
   font-weight: 600;
   white-space: nowrap;
   pointer-events: auto;
+}
+
+.map-filter-chip img {
+  width: 18px;
+  height: 18px;
 }
 
 .map-filter-chip button {
@@ -53,6 +60,7 @@
   .map-filters {
     position: absolute;
     top: calc(100% + 8px);
+    left: 0;
     right: 0;
   }
 }

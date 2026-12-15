@@ -8,7 +8,7 @@
 .shape-chart-rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 }
 
 /* Icon | shape name | bar | count */
@@ -17,6 +17,35 @@
   grid-template-columns: 18px 68px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 10px;
+  /* Wider than the column, so the content still lines up with the text */
+  width: calc(100% + 12px);
+  margin: 0 -6px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 150ms ease, opacity 150ms ease;
+}
+
+.shape-chart-row:hover,
+.shape-chart-row[aria-pressed="true"] {
+  background: var(--color-raised);
+}
+
+.shape-chart-row[aria-pressed="true"] .shape-chart-name {
+  font-weight: 700;
+}
+
+.shape-chart-row.is-dimmed:not(:hover, :focus-visible) {
+  opacity: 0.45;
+}
+
+.shape-chart-row:focus-visible {
+  outline: 2px solid var(--color-primary-text);
+  outline-offset: -2px;
 }
 
 .shape-chart .shape-chart-icon {
@@ -32,6 +61,7 @@
 }
 
 .shape-chart-bar {
+  display: block;
   height: 14px;
   min-width: 2px;
   background: var(--color-primary);
@@ -67,11 +97,14 @@
 .shape-chart-more-inner {
   min-height: 0;
   overflow: hidden;
+  /* Room for the wider rows, which would be clipped otherwise */
+  margin: 0 -6px;
+  padding: 0 6px;
 }
 
 /* Inside the clipped area, so the gap animates along with the rows */
 .shape-chart-more-inner .shape-chart-rows {
-  padding-top: 8px;
+  padding-top: 2px;
 }
 
 /* Quiet text button with a chevron, like the fold-out in the header */

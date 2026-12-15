@@ -8,26 +8,45 @@ import "./ShapeChart.css";
 
 const TOP_COUNT = 5;
 
+// One shape: icon, name, then the bars and count given as children.
+// The whole row is a button that limits the dashboard to the shape.
+function ShapeRow({ shape, className = "", selectedShape, onSelect, children }) {
+  const isSelected = shape === selectedShape;
+  const isDimmed = selectedShape != null && !isSelected;
+
+  return (
+    <div role="listitem">
+      <button
+        type="button"
+        className={`shape-chart-row ${className} ${isDimmed ? "is-dimmed" : ""}`}
+        aria-pressed={isSelected}
+        onClick={() => onSelect(shape)}
+      >
+        <img className="shape-chart-icon" src={shapeIconUrl(shape)} alt="" />
+        <span className="shape-chart-name">{shape}</span>
+        {children}
+      </button>
+    </div>
+  );
+}
+
 // Compare: one bar per year in each row. rows = [{ shape, from, to }]
-function CompareRows({ rows, maxCount }) {
+function CompareRows({ rows, maxCount, selectedShape, onSelect }) {
   const width = (count) => `${maxCount > 0 ? (count / maxCount) * 100 : 0}%`;
 
   return (
     <div className="shape-chart-rows" role="list" aria-label="Observations by shape">
       {rows.map(({ shape, from, to }) => (
-        <div className="shape-chart-row is-compare" role="listitem" key={shape}>
-          <img className="shape-chart-icon" src={shapeIconUrl(shape)} alt="" />
-          <span className="shape-chart-name">{shape}</span>
-
-          <div className="shape-chart-bars" aria-hidden="true">
-            <div className="shape-chart-bar" style={{ width: width(from), background: FROM_COLOR }} />
-            <div className="shape-chart-bar" style={{ width: width(to), background: TO_COLOR }} />
-          </div>
+        <ShapeRow key={shape} shape={shape} className="is-compare" selectedShape={selectedShape} onSelect={onSelect}>
+          <span className="shape-chart-bars" aria-hidden="true">
+            <span className="shape-chart-bar" style={{ width: width(from), background: FROM_COLOR }} />
+            <span className="shape-chart-bar" style={{ width: width(to), background: TO_COLOR }} />
+          </span>
 
           <span className="shape-chart-count">
             {from} → {to}
           </span>
-        </div>
+        </ShapeRow>
       ))}
     </div>
   );
@@ -42,23 +61,20 @@ function countShapes(sightings, year) {
   return counts;
 }
 
-function ShapeRows({ rows, maxCount }) {
+function ShapeRows({ rows, maxCount, selectedShape, onSelect }) {
   return (
     <div className="shape-chart-rows" role="list" aria-label="Observations by shape">
       {rows.map(({ shape, count }) => (
-        <div className="shape-chart-row" role="listitem" key={shape}>
-          <img className="shape-chart-icon" src={shapeIconUrl(shape)} alt="" />
-          <span className="shape-chart-name">{shape}</span>
-
-          <div aria-hidden="true">
-            <div
+        <ShapeRow key={shape} shape={shape} selectedShape={selectedShape} onSelect={onSelect}>
+          <span aria-hidden="true">
+            <span
               className="shape-chart-bar"
               style={{ width: `${(count / maxCount) * 100}%` }}
             />
-          </div>
+          </span>
 
           <span className="shape-chart-count">{count}</span>
-        </div>
+        </ShapeRow>
       ))}
     </div>
   );
@@ -66,7 +82,14 @@ function ShapeRows({ rows, maxCount }) {
 
 // Shows the most frequent shapes; the rest unfold with "Show more".
 // With compare = { from, to } each shape gets a bar per year, sorted by the second year.
-export default function ShapeChart({ sightings = [], year, compare = null }) {
+// sightings holds every shape, also when one is selected.
+export default function ShapeChart({
+  sightings = [],
+  year,
+  compare = null,
+  selectedShape = null,
+  onShapeSelect,
+}) {
   const [isExpanded, setIsExpanded] = useState(false);
   const moreId = useId();
 
@@ -92,6 +115,7 @@ export default function ShapeChart({ sightings = [], year, compare = null }) {
   const maxCount = compare
     ? Math.max(0, ...chartData.map((row) => Math.max(row.from, row.to)))
     : chartData[0]?.count ?? 0;
+  const rowProps = { maxCount, selectedShape, onSelect: onShapeSelect };
   const Rows = compare ? CompareRows : ShapeRows;
 
   if (chartData.length === 0) {
@@ -103,7 +127,7 @@ export default function ShapeChart({ sightings = [], year, compare = null }) {
 
   return (
     <div className="shape-chart">
-      <Rows rows={chartData.slice(0, TOP_COUNT)} maxCount={maxCount} />
+      <Rows rows={chartData.slice(0, TOP_COUNT)} {...rowProps} />
 
       {chartData.length > TOP_COUNT && (
         <>
@@ -114,7 +138,7 @@ export default function ShapeChart({ sightings = [], year, compare = null }) {
             inert={!isExpanded}
           >
             <div className="shape-chart-more-inner">
-              <Rows rows={chartData.slice(TOP_COUNT)} maxCount={maxCount} />
+              <Rows rows={chartData.slice(TOP_COUNT)} {...rowProps} />
             </div>
           </div>
 

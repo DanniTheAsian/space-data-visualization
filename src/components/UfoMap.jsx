@@ -927,6 +927,9 @@ export default function UfoMap({
   selectedState = null,
   onStateSelect,
   onStateClear,
+  // Shown as a chip; the sightings are already limited to this shape
+  selectedShape = null,
+  onShapeClear,
   shapeFilter = "all",
   showSightings = true,
   onShapeCountsChange,
@@ -1099,7 +1102,9 @@ export default function UfoMap({
         <MapFilters
           selectedState={selectedState}
           year={period === "year" ? year : null}
+          selectedShape={selectedShape}
           onClearState={onStateClear}
+          onClearShape={onShapeClear}
           onClearYear={() => onPeriodChange?.("all")}
         />
       </div>

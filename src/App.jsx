@@ -10,6 +10,9 @@ import "./App.css";
 
 const EMPTY = [];
 
+const filterByShape = (sightings, shape) =>
+  sightings.filter((s) => s.shape?.trim().toLowerCase() === shape);
+
 export default function App() {
   const [selectedYear, setSelectedYear] = useState(1995);
   // "all" or "year": shared by the map's year picker and the side panel
@@ -18,6 +21,8 @@ export default function App() {
   const [panelOpen, setPanelOpen] = useState(true);
   // State selected on the map: { id, name } or null
   const [selectedState, setSelectedState] = useState(null);
+  // UFO shape picked in the side panel (lower case) or null
+  const [selectedShape, setSelectedShape] = useState(null);
   const [sightings, setSightings] = useState(null);
   const [error, setError] = useState(null);
 
@@ -33,36 +38,50 @@ export default function App() {
       .catch((err) => setError(err.message));
   }, []);
 
+  // Everything on the map and in the panel is limited to the selected shape.
+  const shapeSightings = useMemo(
+    () =>
+      selectedShape ? filterByShape(sightings ?? EMPTY, selectedShape) : sightings ?? EMPTY,
+    [sightings, selectedShape]
+  );
+
   // Stable arrays per year let Supercluster reuse its cached indexes.
   const sightingsByYear = useMemo(() => {
     const byYear = new Map();
 
-    for (const sighting of sightings ?? []) {
+    for (const sighting of shapeSightings) {
       const year = Number(sighting.year);
       if (!byYear.has(year)) byYear.set(year, []);
       byYear.get(year).push(sighting);
     }
 
     return byYear;
-  }, [sightings]);
+  }, [shapeSightings]);
 
   // Map sightings for "All": one stable array, so Supercluster can cache it.
   const mapAllSightings = useMemo(
     () =>
-      (sightings ?? EMPTY).filter((sighting) => {
+      shapeSightings.filter((sighting) => {
         const year = Number(sighting.year);
         return year >= MAP_FIRST_YEAR && year <= LAST_YEAR;
       }),
-    [sightings]
+    [shapeSightings]
   );
 
-  // The side panel only shows data from the selected state.
-  const panelSightings = useMemo(
+  // The selected state with every shape: the shape chart keeps all its rows,
+  // so another shape can be picked.
+  const stateSightings = useMemo(
     () =>
       selectedState
         ? filterByState(sightings ?? EMPTY, selectedState.id)
-        : sightings,
+        : sightings ?? EMPTY,
     [sightings, selectedState]
+  );
+
+  // The side panel only shows data from the selected state and shape.
+  const panelSightings = useMemo(
+    () => (selectedShape ? filterByShape(stateSightings, selectedShape) : stateSightings),
+    [stateSightings, selectedShape]
   );
 
   // Picking the selected state again in the side panel clears the selection.
@@ -73,6 +92,11 @@ export default function App() {
 
   // Clicking outside a state on the map, or the chip in its top right corner.
   const clearState = useCallback(() => setSelectedState(null), []);
+
+  // Picking the selected shape again clears it.
+  const handleShapeSelect = useCallback((shape) => {
+    setSelectedShape((current) => (current === shape ? null : shape));
+  }, []);
 
   function handleYearChange(nextYear) {
     // Cap the year, so typing a later one cannot select it.
@@ -105,6 +129,8 @@ export default function App() {
           selectedState={selectedState}
           onStateSelect={handleStateSelect}
           onStateClear={clearState}
+          selectedShape={selectedShape}
+          onShapeClear={() => setSelectedShape(null)}
         />
 
         {/* Tab on the map's right edge that folds the side panel in and out */}
@@ -127,7 +153,10 @@ export default function App() {
       <div className="right" id="side-panel" aria-hidden={!panelOpen}>
         <SidePanel
           sightings={panelSightings}
-          allSightings={sightings}
+          allSightings={shapeSightings}
+          allShapeSightings={stateSightings}
+          selectedShape={selectedShape}
+          onShapeSelect={handleShapeSelect}
           selectedState={selectedState}
           onStateSelect={handleStateSelect}
           year={selectedYear}

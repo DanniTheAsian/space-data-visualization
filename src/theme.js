@@ -37,7 +37,7 @@ export const COLORS = {
   onPrimarySoft: "#f1e6ff",
 
   // Accent (amber): charts, sighting popup, word cloud, selections
-  accent: "s",
+  accent: "#ffbf00",
   accentSoft: "#ffd966",
   onAccent: "#000000",
   highlight: "#ff7a1a",

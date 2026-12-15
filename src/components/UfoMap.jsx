@@ -862,6 +862,9 @@ function ClusteredSightings({ sightings, onSelect, nuforcById, focusRequest, dup
             position={activePopup.position}
             icon={getShapeIcon(getSightingShape(activePopup.sighting, nuforcById))}
             zIndexOffset={1000}
+            // Without a handler the click falls through to the map, which clears
+            // the selected state and zooms all the way out
+            eventHandlers={{ click: () => openSighting(activePopup.sighting) }}
           />
         )}
 
@@ -1045,6 +1048,8 @@ export default function UfoMap({
       preferCanvas={true}
       attributionControl={false}
       zoomControl={false}
+      // A quick second click on a state must not zoom in further
+      doubleClickZoom={false}
       className="ufo-map"
     >
       {/* Map data credits, without the Leaflet prefix and flag */}

@@ -6,7 +6,6 @@ import {
   SKY_LAST_YEAR,
   SKY_EVENT_MODES as MODES,
   eventsForMode,
-  findActiveEvent,
   reportingEvent,
   toFractionalYear,
 } from "../lib/skyEvents";
@@ -34,12 +33,12 @@ function activate(handler) {
   };
 }
 
-// mode, selectedId and onChoose come from the Events tab, which shares them
+// mode, activeEvent and onChoose come from the Events tab, which shares them
 // with the sightings chart above the timeline. The view buttons live there too.
 export default function SkyEventsTimeline({
   year,
   mode,
-  selectedId,
+  activeEvent,
   onChoose,
 }) {
   const modeInfo = MODES.find((option) => option.id === mode);
@@ -50,7 +49,6 @@ export default function SkyEventsTimeline({
       ? [...events].sort((a, b) => a.peakRank - b.peakRank)
       : [reporting, ...events].sort((a, b) => a.date.localeCompare(b.date));
 
-  const activeEvent = findActiveEvent(mode, selectedId, year);
   const choose = onChoose;
 
   const height = mode === "peaks" ? 170 : 92;
@@ -173,7 +171,7 @@ export default function SkyEventsTimeline({
             </a>
           )}
         </article>
-      ) : (
+      ) : year != null && (
         <p className="sky-events__empty">
           No event in this view for {year}. Click a point to jump to its year on the map and chart.
         </p>

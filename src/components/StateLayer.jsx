@@ -99,6 +99,10 @@ export default function StateLayer({
           click: (e) => {
             // Keep the click from reaching the map, where it would clear the selection.
             L.DomEvent.stopPropagation(e);
+            // Already in this state: keep the selection and the current view.
+            if (f.id === selectedId) return;
+            // Second half of a double-click: the map is already moving underneath it.
+            if (e.originalEvent?.detail > 1) return;
             onSelect?.({ id: f.id, name: f.properties.name });
           },
         });
@@ -111,6 +115,9 @@ export default function StateLayer({
       // a sighting in a cluster list) still reaches the map, but from an
       // element no longer on the page. That is not a click on the map.
       if (e.originalEvent?.target?.isConnected === false) return;
+      // Second half of a double-click on a state: the map has started moving, so
+      // it can land on the water. It should not undo the selection.
+      if (e.originalEvent?.detail > 1) return;
       onDeselect?.();
     }
     if (selectedId) map.on("click", handleMapClick);

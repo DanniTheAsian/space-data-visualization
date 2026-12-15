@@ -6,12 +6,13 @@ import SkyEventsTimeline from "./SkyEventsTimeline";
 
 // Events tab: sightings over the years with the sky events marked on them,
 // and the sky events timeline. Both share the view and the selected event.
-export default function Events({ sightings = [], year, onYearChange }) {
+// year = null means all years: no year is marked and no event is selected.
+export default function Events({ sightings = [], year = null, onYearChange }) {
   const [mode, setMode] = useState("peaks");
   const [selectedId, setSelectedId] = useState(null);
 
   const events = visibleEventsForMode(mode);
-  const activeEvent = findActiveEvent(mode, selectedId, year);
+  const activeEvent = year == null ? null : findActiveEvent(mode, selectedId, year);
 
   // Picking an event selects it in both places and moves to its year
   function choose(event) {
@@ -22,7 +23,7 @@ export default function Events({ sightings = [], year, onYearChange }) {
   return (
     <>
       <h2>
-        <span className="header-year">{year}</span> - Events
+        <span className="header-year">{year ?? "All years"}</span> - Events
       </h2>
       <p style={{ fontSize: 12 }}>
         Events in UFO history and popular culture, and what was in the sky when
@@ -63,7 +64,7 @@ export default function Events({ sightings = [], year, onYearChange }) {
       <SkyEventsTimeline
         year={year}
         mode={mode}
-        selectedId={selectedId}
+        activeEvent={activeEvent}
         onChoose={choose}
       />
     </>

@@ -7,9 +7,8 @@
   font-size: 12px;
 }
 
-.settlement-chart h3 {
-  margin: 0 0 10px;
-  font-size: 13px;
+.settlement-chart-intro {
+  font-size: 12px;
 }
 
 /* Donut + legend side by side; the legend drops below when narrow */

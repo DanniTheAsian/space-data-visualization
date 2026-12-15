@@ -549,7 +549,15 @@
 }
 
 /* Selected state in the side panel */
+/* State and year side by side; they stack when the panel is narrow */
+.selected-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .selected-state {
+  flex: 1 1 200px;
   display: flex;
   align-items: center;
   justify-content: space-between;

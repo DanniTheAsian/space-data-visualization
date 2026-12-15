@@ -65,7 +65,8 @@ export default function App() {
     [sightings, selectedState]
   );
 
-  // Clicking the selected state again clears the selection.
+  // Picking the selected state again in the side panel clears the selection.
+  // (The map ignores clicks on the state that is already selected.)
   const handleStateSelect = useCallback((state) => {
     setSelectedState((current) => (current?.id === state.id ? null : state));
   }, []);

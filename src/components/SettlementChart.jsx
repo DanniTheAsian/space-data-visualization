@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { filterByPeriod } from "../lib/period";
+import { FIRST_YEAR, LAST_YEAR, filterByPeriod } from "../lib/period";
 import { filterByState } from "../lib/stateCounts";
 import { aggregateBySettlement, groupSettlementTiers } from "../lib/settlementStats";
 import "./SettlementChart.css";
@@ -175,10 +175,25 @@ export default function SettlementChart({ allSightings = [], year = null, select
 
   const groups = useMemo(() => (aggregate ? groupSettlementTiers(aggregate) : []), [aggregate]);
 
+  // Which period and area the numbers cover
+  const period = year == null ? `${FIRST_YEAR}–${LAST_YEAR}` : String(year);
+  const header = (
+    <>
+      <h2>
+        <span className="header-year">{year ?? "All years"}</span> - Settlement type /{" "}
+        {selectedState?.name ?? "United States"}
+      </h2>
+      <p className="settlement-chart-intro">
+        UFO sightings in {selectedState?.name ?? "the United States"} in {period}, split by
+        whether they were reported from urban, suburban or rural areas.
+      </p>
+    </>
+  );
+
   if (error) {
     return (
       <div className="settlement-chart">
-        <h3>Sightings by settlement type</h3>
+        {header}
         <p className="settlement-chart-note">Settlement classification data is not available.</p>
       </div>
     );
@@ -187,7 +202,7 @@ export default function SettlementChart({ allSightings = [], year = null, select
   if (!aggregate) {
     return (
       <div className="settlement-chart">
-        <h3>Sightings by settlement type</h3>
+        {header}
         <p className="settlement-chart-note">Loading settlement classification…</p>
       </div>
     );
@@ -195,7 +210,7 @@ export default function SettlementChart({ allSightings = [], year = null, select
 
   return (
     <div className="settlement-chart">
-      <h3>Sightings by settlement type</h3>
+      {header}
 
       {aggregate.total === 0 ? (
         <p>No sightings in this selection.</p>

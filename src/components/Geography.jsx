@@ -133,7 +133,9 @@ export default function Geography({
 
   return (
     <div className="geography">
-      <h2>Geography / Top states</h2>
+      <h2>
+        <span className="header-year">{year ?? "All years"}</span> - Geography / Top states
+      </h2>
       <p className="geography-intro">
         {isRate
           ? `US states with the most UFO sightings per 100,000 residents in ${period}`

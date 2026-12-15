@@ -1,0 +1,58 @@
+/* Selected state and year at the right end of the map toolbar; same look as
+   the search field and year picker. */
+.map-filters {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.map-filter-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 43px;
+  padding: 0 6px 0 12px;
+  border: 1px solid #576079;
+  border-radius: 9px;
+  background: #1d2332;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.map-filter-chip button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #b9c3d6;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.map-filter-chip button:hover,
+.map-filter-chip button:focus-visible {
+  background: #343c52;
+  color: #fff;
+}
+
+.map-filter-chip button:focus-visible {
+  outline: 2px solid #b7a3ed;
+}
+
+/* Narrow map: no room beside the search field, so the chips go below it */
+@media (max-width: 650px) {
+  .map-filters {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+  }
+}

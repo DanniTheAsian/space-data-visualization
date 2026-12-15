@@ -85,6 +85,22 @@
 .sky-events__point { cursor: pointer; }
 .sky-events__point circle { fill: #c8a6ff; stroke: #161923; stroke-width: 2; }
 .sky-events__point.is-active circle { stroke: #ffffff; }
+
+/* Points on the line chart grow and glow on hover */
+.sky-events__point--chart circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+.sky-events__point--chart:hover circle,
+.sky-events__point--chart:focus-visible circle {
+  transform: scale(1.5);
+  filter: drop-shadow(0 0 5px #c8a6ff);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-events__point--chart circle { transition: none; }
+}
+
 .sky-events__stem { stroke: #8b74d6; stroke-width: 2; opacity: .7; }
 .sky-events__period { fill: #c8a6ff; opacity: .3; }
 

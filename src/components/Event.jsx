@@ -56,7 +56,6 @@ export default function Events({ sightings = [], year = null, onYearChange }) {
         events={events}
         activeEvent={activeEvent}
         onChoose={choose}
-        onYearChange={onYearChange}
       />
 
       {/*<HistoricalTimeline year={year} />*/}

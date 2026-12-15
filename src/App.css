@@ -548,44 +548,6 @@
   }
 }
 
-/* Selected state in the side panel */
-/* State and year side by side; they stack when the panel is narrow */
-.selected-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.selected-state {
-  flex: 1 1 200px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-card);
-  font-size: 14px;
-}
-
-.selected-state button {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--color-text-muted);
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.selected-state button:hover {
-  background: var(--color-hover);
-  color: var(--color-text);
-}
-
 /* Map credits: no background, light text so it is readable on the dark map */
 .leaflet-container .leaflet-control-attribution,
 .leaflet-container .leaflet-control-attribution a {

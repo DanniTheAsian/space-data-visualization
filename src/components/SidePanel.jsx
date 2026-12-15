@@ -9,27 +9,12 @@ import Geography from "./Geography";
 import Nav from "./Nav";
 import Overview from "./OverviewSidepanel";
 
-// A state or year the panel is limited to, with a button that removes it
-function SelectedFilter({ label, clearLabel, onClear }) {
-  return (
-    <div className="selected-state">
-      <span>
-        Showing data for <strong>{label}</strong>
-      </span>
-      <button type="button" aria-label={clearLabel} title={clearLabel} onClick={onClear}>
-        ✕
-      </button>
-    </div>
-  );
-}
-
 export default function SidePanel({
   sightings,
   allSightings,
   year,
   selectedState = null,
   onStateSelect,
-  onClearState,
   onYearChange,
   // "all" or "year"; shared with the map's year picker (state lives in App)
   period,
@@ -47,9 +32,6 @@ export default function SidePanel({
   const comparing = isComparing && canCompare;
   // { from, to } when comparing, otherwise null
   const compare = comparing ? compareYears : null;
-
-  // Compare has its own years
-  const showYearFilter = periodYear != null && !comparing;
 
   // Compare starts with the selected year and ten years earlier.
   function handleCompareToggle(on) {
@@ -76,25 +58,6 @@ export default function SidePanel({
           onToggle={handleCompareToggle}
           onYearsChange={setCompareYears}
         />
-      )}
-
-      {(selectedState || showYearFilter) && (
-        <div className="selected-filters">
-          {selectedState && (
-            <SelectedFilter
-              label={selectedState.name}
-              clearLabel="Clear selected state"
-              onClear={onClearState}
-            />
-          )}
-          {showYearFilter && (
-            <SelectedFilter
-              label={periodYear}
-              clearLabel="Show all years"
-              onClear={() => onPeriodChange("all")}
-            />
-          )}
-        </div>
       )}
 
       <div className="side-panel-content">

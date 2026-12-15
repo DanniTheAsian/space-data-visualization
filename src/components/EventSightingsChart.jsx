@@ -1,6 +1,7 @@
 // Sightings per year in the Events tab, with the sky events marked on the line.
 // Uses the same years and the same date positions as the sky events timeline
 // below it, so a marker sits straight above its point in the timeline.
+// Only the markers are clickable, not the rest of the chart.
 import { useMemo } from "react";
 import {
   Area,
@@ -62,23 +63,14 @@ export default function EventSightingsChart({
   events,
   activeEvent,
   onChoose,
-  onYearChange,
 }) {
   const data = useMemo(() => countByYear(sightings), [sightings]);
   const yearInRange = Number(year) >= SKY_FIRST_YEAR && Number(year) <= LAST_YEAR;
 
-  // Clicking the line picks that year
-  function handleClick(state) {
-    const clicked = Math.floor(Number(state?.activeLabel));
-    if (onYearChange && clicked >= SKY_FIRST_YEAR && clicked <= LAST_YEAR) {
-      onYearChange(clicked);
-    }
-  }
-
   return (
     <div style={{ width: "100%", height: 260 }}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} onClick={handleClick} margin={{ top: 15, right: 12, bottom: 0, left: 0 }}>
+        <AreaChart data={data} margin={{ top: 15, right: 12, bottom: 0, left: 0 }}>
           <XAxis
             type="number"
             dataKey="x"
@@ -107,6 +99,7 @@ export default function EventSightingsChart({
             stroke={COLORS.accent}
             fill={COLORS.accent}
             fillOpacity={0.2}
+            activeDot={false}
             isAnimationActive={false}
           />
 
@@ -130,15 +123,11 @@ export default function EventSightingsChart({
                 y={countAt(data, x)}
                 shape={({ cx, cy }) => (
                   <g
-                    className={`sky-events__point ${isActive ? "is-active" : ""}`}
+                    className={`sky-events__point sky-events__point--chart ${isActive ? "is-active" : ""}`}
                     role="button"
                     tabIndex={0}
                     aria-label={`${event.title}, ${event.dateLabel}`}
-                    onClick={(e) => {
-                      // Not also a click on the line underneath
-                      e.stopPropagation();
-                      onChoose(event);
-                    }}
+                    onClick={() => onChoose(event)}
                     onKeyDown={activate(() => onChoose(event))}
                   >
                     <title>{`${event.title} (${event.dateLabel})`}</title>

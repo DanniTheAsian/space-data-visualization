@@ -71,7 +71,7 @@ export default function App() {
     setSelectedState((current) => (current?.id === state.id ? null : state));
   }, []);
 
-  // Clicking outside a state on the map, or the button in the side panel.
+  // Clicking outside a state on the map, or the chip in its top right corner.
   const clearState = useCallback(() => setSelectedState(null), []);
 
   function handleYearChange(nextYear) {
@@ -130,7 +130,6 @@ export default function App() {
           allSightings={sightings}
           selectedState={selectedState}
           onStateSelect={handleStateSelect}
-          onClearState={clearState}
           year={selectedYear}
           onYearChange={handleYearChange}
           period={period}

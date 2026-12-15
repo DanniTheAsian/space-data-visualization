@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
+import { useEffect, useRef, useState } from "react";
 import ufoLogo from "../assets/ufo-logo.svg";
 import "./Header.css";
 
@@ -21,7 +21,7 @@ export default function Header() {
     <header className={open ? "header map-header is-open" : "header map-header"} ref={ref}>
       <div className="header-toggle" onClick={() => setOpen((value) => !value)}>
         <img src={ufoLogo} alt="UFO logo" />
-        <h1>UFO Explorer</h1>
+        <h1>UAP Explorer</h1>
         <button
           type="button"
           className="header-chevron-button"

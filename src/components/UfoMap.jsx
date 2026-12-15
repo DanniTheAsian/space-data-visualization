@@ -19,6 +19,7 @@ import { US_STATES } from "../lib/stateCounts";
 import { buildStateIdByName } from "../lib/resolveState";
 import HeatmapLayer from "./HeatmapLayer";
 import LocationSearch from "./LocationSearch";
+import MapFilters from "./MapFilters";
 import MapYearControl from "./MapYearControl";
 import Header from "./Header";
 import { LAST_YEAR, MAP_FIRST_YEAR } from "../lib/period";
@@ -1095,6 +1096,12 @@ export default function UfoMap({
             onYearChange={onYearChange}
           />
         )}
+        <MapFilters
+          selectedState={selectedState}
+          year={period === "year" ? year : null}
+          onClearState={onStateClear}
+          onClearYear={() => onPeriodChange?.("all")}
+        />
       </div>
 
       {/* The heatmap replaces the markers so the density is readable */}

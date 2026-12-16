@@ -27,7 +27,7 @@ export default function App() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch("/processed_data/uap_clean.json")
+    fetch(`${import.meta.env.BASE_URL}processed_data/uap_clean.json`)
       .then((response) => {
         if (!response.ok) {
           throw new Error(`Data file not found (${response.status})`);

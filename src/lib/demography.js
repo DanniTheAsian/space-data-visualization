@@ -5,8 +5,8 @@ import { EXCLUDED_NAMES } from "./stateCounts";
 
 // Education data for people aged 25+ (Census ACS), one row per state and year.
 const FILES = {
-  population: "/processed_data/population25.json",
-  education: "/processed_data/education25.json",
+  population: `${import.meta.env.BASE_URL}processed_data/population25.json`,
+  education: `${import.meta.env.BASE_URL}processed_data/education25.json`,
 };
 
 // Lowest to highest, so the bars read as a ladder

@@ -54,7 +54,7 @@ export default function WordCloud({ year }) {
         setError(null);
 
         const response = await fetch(
-          "/data/nuforc-results.json",
+          `${import.meta.env.BASE_URL}data/nuforc-results.json`,
           { signal: controller.signal }
         );
 

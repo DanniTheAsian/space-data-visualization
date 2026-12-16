@@ -34,6 +34,8 @@ jobs:
 
       - name: Build React project
         run: npm run build
+        env:
+          VITE_CARTO_KEY: ${{ secrets.VITE_CARTO_KEY }}
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5

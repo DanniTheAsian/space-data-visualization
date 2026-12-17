@@ -69,6 +69,7 @@ const CLUSTER_RADIUS_BY_ZOOM = { 5: CLUSTER_RADIUS, 6: 210, 7: 250, 8: 280, 9: 3
 // legal city limits, not geocoding uncertainty). One flat radius since we
 // have no per-location precision data to vary it meaningfully.
 const APPROX_LOCATION_RADIUS_M = 5000;
+const APPROX_CIRCLE_PANE = "approx-location";
 // Zoom level a clicked sighting is brought to: close enough that the
 // approximate-location circle fills a good part of the map. Never zooms out.
 const SIGHTING_FOCUS_ZOOM = 11;
@@ -710,6 +711,17 @@ function ClusteredSightings({ sightings, onSelect, nuforcById, focusRequest, dup
   }, [focusRequest, sightings, map, nuforcById, onSelect]);
   const activePopup = popup?.sightingsRef === sightings ? popup : null;
   const popupRef = useRef(null);
+  // The approximate-location circle gets its own SVG pane above the states
+  // pane (450), so it can catch clicks before the state does. The pane itself
+  // ignores the pointer; only the circle's path takes clicks.
+  const approxCircleRenderer = useMemo(() => {
+    if (!map.getPane(APPROX_CIRCLE_PANE)) {
+      const pane = map.createPane(APPROX_CIRCLE_PANE);
+      pane.style.zIndex = 460;
+      pane.style.pointerEvents = "none";
+    }
+    return L.svg({ pane: APPROX_CIRCLE_PANE });
+  }, [map]);
   usePopupMaxHeight(map);
   useSmartPopupPlacement(popupRef, map, APPROX_LOCATION_RADIUS_M, [activePopup]);
 
@@ -880,8 +892,16 @@ function ClusteredSightings({ sightings, onSelect, nuforcById, focusRequest, dup
             dashArray: '6 6',
             fillColor: COLORS.accent,
             fillOpacity: 0.08,
+            className: 'approx-location-circle',
           }}
-          interactive={false}
+          renderer={approxCircleRenderer}
+          // Catch clicks inside the circle: otherwise they reach the state
+          // underneath, which selects it and zooms out to the whole state
+          // (and the map would close the popup)
+          eventHandlers={{
+            preclick: (e) => L.DomEvent.stopPropagation(e),
+            click: (e) => L.DomEvent.stopPropagation(e),
+          }}
         />
       )}
 

@@ -94,3 +94,8 @@
 .leaflet-tooltip-top.ufo-cluster-tooltip::before {
   border-top-color: var(--color-border-strong);
 }
+
+/* The approximate-location circle only swallows clicks; it isn't a button */
+.leaflet-container path.approx-location-circle.leaflet-interactive {
+  cursor: inherit;
+}
